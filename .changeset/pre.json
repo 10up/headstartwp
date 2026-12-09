@@ -22,6 +22,10 @@
   },
   "changesets": [
     "automated-releases",
-    "trusted-publishing-remaining-packages"
+    "core-primitive-param-types",
+    "deprecate-linaria-support",
+    "trusted-publishing-remaining-packages",
+    "wordpress-7-1-1-and-php-82",
+    "wordpress-7-baseline"
   ]
 }
