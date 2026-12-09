@@ -11,8 +11,8 @@
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "@headstartwp/core": "^1.6.1",
-    "@headstartwp/next": "^1.5.2"
+    "@headstartwp/core": "^1.6.2-next.0",
+    "@headstartwp/next": "^1.5.3-next.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",

@@ -1,6 +1,6 @@
 {
 	"name": "@headstartwp/next",
-	"version": "1.5.2",
+	"version": "1.5.3-next.0",
 	"description": "`@headstartwp/next` is the Next.js bindings for the headless framework.",
 	"homepage": "https://github.com/10up/headstartwp/blob/develop/packages/next/README.md",
 	"repository": {
@@ -62,7 +62,7 @@
 		"negotiator": "^0.6.4",
 		"@formatjs/intl-localematcher": "^0.5.10",
 		"deepmerge": "^4.3.1",
-		"@headstartwp/core": "^1.6.1",
+		"@headstartwp/core": "^1.6.2-next.0",
 		"loader-utils": "^3.3.1",
 		"schema-utils": "^4.3.3",
 		"@isaacs/ttlcache": "^1.4.1"

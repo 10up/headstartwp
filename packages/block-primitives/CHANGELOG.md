@@ -1,5 +1,13 @@
 # @headstartwp/block-primitives
 
+## 0.1.1-next.0
+
+### Patch Changes
+
+- d1dc425: Publish from the new automated Release workflow with npm provenance. `package.json` now declares `repository` (required for provenance). No runtime changes.
+- Updated dependencies [34f10b1]
+  - @headstartwp/core@1.6.2-next.0
+
 ## 0.1.0
 
 ### Minor Changes
