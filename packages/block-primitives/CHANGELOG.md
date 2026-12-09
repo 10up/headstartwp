@@ -1,5 +1,35 @@
 # @headstartwp/block-primitives
 
+## 1.0.0-next.1
+
+### Major Changes
+
+- 5ca9089: Target the WordPress 7 package generation.
+
+  `@wordpress/*` peer dependencies move to the WP 7 line (`block-editor@^15.13.2`,
+  `data@^10.40.1`, `components@^32.2.1`, `blob@^4.40.1`). Consumers on the WP 6.5
+  generation will need to upgrade alongside this release.
+
+  The `@types/wordpress__block-editor` and `@types/wordpress__block-library`
+  dependencies are removed — the WP 7 packages ship their own types, and the
+  DefinitelyTyped packages pulled a conflicting older `@wordpress/components` into
+  the tree. `DropdownProps` is now derived from the public `Dropdown` component
+  rather than a deep `build-types/` import, which `@wordpress/components@32` no
+  longer exposes through its `exports` map.
+
+### Patch Changes
+
+- Updated dependencies [be0d3ef]
+  - @headstartwp/core@1.7.0-next.1
+
+## 0.1.1-next.0
+
+### Patch Changes
+
+- d1dc425: Publish from the new automated Release workflow with npm provenance. `package.json` now declares `repository` (required for provenance). No runtime changes.
+- Updated dependencies [34f10b1]
+  - @headstartwp/core@1.6.2-next.0
+
 ## 0.1.0
 
 ### Minor Changes

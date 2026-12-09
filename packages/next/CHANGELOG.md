@@ -1,5 +1,32 @@
 # @headstartwp/next
 
+## 1.6.0-next.1
+
+### Minor Changes
+
+- b0e188f: Deprecate the built-in linaria/wyw-in-js webpack integration in `withHeadstartWPConfig`.
+
+  The loader still runs when `@linaria/webpack-loader` or `@wyw-in-js/webpack-loader` is installed, but it now logs a deprecation warning and will be removed in the next major version. HeadstartWP no longer prescribes a styling solution — the example projects use plain CSS, and any styling approach (CSS Modules, Tailwind, CSS-in-JS) works. If you want to keep using linaria, configure the loader yourself via `nextConfig.webpack`.
+
+### Patch Changes
+
+- Updated dependencies [be0d3ef]
+  - @headstartwp/core@1.7.0-next.1
+
+## 1.5.3-next.0
+
+### Patch Changes
+
+- 34f10b1: Publish from the new automated Release workflow with npm provenance.
+
+  Packages are now published by a single GitHub Actions workflow (`.github/workflows/release.yml`) using npm
+  trusted publishing, so every release carries a signed provenance attestation linking it to the commit and
+  workflow run that built it. `package.json` now declares `repository` (required for provenance). No runtime
+  changes.
+
+- Updated dependencies [34f10b1]
+  - @headstartwp/core@1.6.2-next.0
+
 ## 1.5.2
 
 ### Patch Changes
