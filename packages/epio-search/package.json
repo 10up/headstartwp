@@ -1,6 +1,6 @@
 {
 	"name": "@headstartwp/epio-search",
-	"version": "1.0.0",
+	"version": "1.0.1-next.0",
 	"license": "MIT",
 	"description": "React components for supercharging your headless WordPress website with ElasticPress.",
 	"repository": {
