@@ -44,4 +44,4 @@ jobs:
         run: npm ci
 
       - name: Build Packages
-        run: npm run build:packages
+        run: npm run build
