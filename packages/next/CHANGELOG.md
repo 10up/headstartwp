@@ -1,5 +1,19 @@
 # @headstartwp/next
 
+## 1.5.3-next.0
+
+### Patch Changes
+
+- 34f10b1: Publish from the new automated Release workflow with npm provenance.
+
+  Packages are now published by a single GitHub Actions workflow (`.github/workflows/release.yml`) using npm
+  trusted publishing, so every release carries a signed provenance attestation linking it to the commit and
+  workflow run that built it. `package.json` now declares `repository` (required for provenance). No runtime
+  changes.
+
+- Updated dependencies [34f10b1]
+  - @headstartwp/core@1.6.2-next.0
+
 ## 1.5.2
 
 ### Patch Changes
