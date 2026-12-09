@@ -65,6 +65,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Skip the repo's pre-commit hooks (phpcs, vp staged) on the release
+          # bot's version-bump commits. Those tools are not installed in this job.
+          git config core.hooksPath /dev/null
 
       - name: Enter prerelease mode (develop)
         if: github.ref == 'refs/heads/develop'
