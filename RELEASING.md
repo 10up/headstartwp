@@ -68,14 +68,13 @@ publishing** and add a GitHub Actions publisher:
 - Workflow filename: `release.yml`
 - Environment: leave empty
 
-Once every package is configured and a release has published successfully, delete the `NPM_TOKEN`
-repository secret. While it exists, the workflow uses it instead of trusted publishing (provenance is still
-attached), which makes it a fallback during the switch-over.
+Before the first 1.x maintenance release from `release/1.x`, add a second trusted publisher to each package
+with the workflow filename `release-v1.yml`. Both workflows publish only through trusted publishing. The
+repository has no npm token.
 
 ### Repository secrets
 
 - `API_GITHUB_TOKEN`: token with write access to `10up/headstartwp-plugin` (plugin push and tags).
-- `NPM_TOKEN`: optional, temporary (see above).
 
 `GITHUB_TOKEN` needs **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create
 and approve pull requests** enabled, so the workflow can open the Release and back-merge PRs.
