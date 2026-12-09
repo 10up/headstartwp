@@ -23,7 +23,7 @@
     "prepare": "vp config --no-agent || echo \"[prepare] vp is not installed; skipping git hook setup\"",
     "typedoc": "typedoc",
     "typedoc:watch": "typedoc --watch",
-    "version": "changeset version && ./scripts/version-plugin.sh",
+    "version": "changeset version && ./scripts/version-plugin.sh && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "publish": "npm run build:packages && npx changeset publish",
     "format-js": "vp fmt --write",
     "check": "vp check"
