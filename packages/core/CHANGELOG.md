@@ -1,5 +1,51 @@
 # @headstartwp/core
 
+## 1.7.0
+
+### Minor Changes
+
+- be0d3ef: Fix boxed object types in `PostParams`.
+
+  `SinglePostFetchStrategy`'s `id` and `revision` params were typed as `Number`
+  and `Boolean` (the boxed object types) rather than `number` and `boolean`.
+  Passing primitives already worked, so this is a type-level fix for nearly all
+  consumers — but anyone who explicitly annotated a variable as `Number` will need
+  to switch to `number`.
+
+  Note that `params.id` of `0` is now correctly falsy in the strategy's internal
+  truthiness guards; `0` was never a valid post ID, so this should not change
+  runtime behavior in practice.
+
+- 2ed27d8: Replace the example and starter projects with LLM-ready PRDs.
+
+  The `projects/` and `test-projects/` workspaces have been removed from the repository. Each one is now
+  documented as a product requirements document in [`prds/`](https://github.com/10up/headstartwp/tree/develop/prds),
+  written so an LLM coding agent can stand up an equivalent project against the package versions you are
+  installing. Start with `prds/00-foundation.md` plus the PRD that matches your use case (most new projects
+  want `prds/app-router-starter.md`).
+
+  **Heads up:** `npx create-next-app -e https://github.com/10up/headstartwp/tree/trunk/projects/wp-nextjs-app`
+  no longer works once this ships to `trunk`. The Quick Setup docs now describe the PRD workflow instead. The
+  last commit containing the legacy projects is `1c5d2be` if you need to reference their code.
+
+  No package APIs changed in this release.
+
+### Patch Changes
+
+- 34f10b1: Publish from the new automated Release workflow with npm provenance.
+
+  Packages are now published by a single GitHub Actions workflow (`.github/workflows/release.yml`) using npm
+  trusted publishing, so every release carries a signed provenance attestation linking it to the commit and
+  workflow run that built it. `package.json` now declares `repository` (required for provenance). No runtime
+  changes.
+
+- ad80e35: Fix typos across the repository (props @szepeviktor, #953).
+
+  - `@headstartwp/epio-search`: the `EPHit` type now uses `highlight`, the field Elasticsearch returns, instead of `hightlight`.
+  - `@headstartwp/block-primitives`: image `sizes` entries now use `orientation`, the field WordPress returns, instead of `orientantion`.
+  - `@headstartwp/next`: `prepareSEOMetadata` keeps the misspelled `metatada` key as a deprecated alias of `metadata`. The unsupported-locale error now reads "Unsupported lang".
+  - WordPress plugin: adds the `tenup_headless_wp_search_title_variables_replacements` filter. The misspelled `tenup_headless_wp_search_title_variables_replacments` filter still runs after it.
+
 ## 1.7.0-next.3
 
 ### Patch Changes
