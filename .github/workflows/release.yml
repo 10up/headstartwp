@@ -6,10 +6,12 @@ name: Release
 #   develop -> prerelease (`next` dist-tag) + plugin repo `next` branch
 #   trunk   -> stable     (`latest` dist-tag) + plugin repo `trunk` branch
 #
-# On every push, changesets/action either opens/updates the "Release" PR (when
-# unreleased changesets exist) or, once that PR is merged, publishes to npm,
-# pushes git tags and creates GitHub Releases. The plugin is released after the
-# npm step whenever its version has not been tagged in 10up/headstartwp-plugin.
+# On every push, changesets/action either opens/updates the Release PR (when
+# unreleased changesets exist) or publishes to npm, pushes git tags and creates
+# GitHub Releases. On trunk, merging develop exits prerelease mode and versions
+# the packages in the same run, so the stable release publishes with no Release
+# PR. The plugin is released after the npm step whenever its version has not
+# been tagged in 10up/headstartwp-plugin.
 
 on:
   push:
@@ -40,6 +42,9 @@ jobs:
       hasChangesets: ${{ steps.changesets.outputs.hasChangesets }}
       published: ${{ steps.changesets.outputs.published }}
       publishedPackages: ${{ steps.changesets.outputs.publishedPackages }}
+      # The commit the release was made from. On trunk this is the "promote from
+      # @next" commit, which is newer than the commit that started the run.
+      releaseSha: ${{ steps.release-sha.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -79,8 +84,9 @@ jobs:
           fi
 
       - name: Promote from @next (trunk)
-        # develop is merged into trunk while still in prerelease mode. Exit it and
-        # commit, so the Release PR computes stable versions.
+        # develop is merged into trunk while still in prerelease mode. Exit it,
+        # version the packages with stable versions and push the commit. The next
+        # step then publishes them, with no Release PR.
         if: github.ref == 'refs/heads/trunk'
         run: |
           if [ ! -f .changeset/pre.json ]; then
@@ -92,6 +98,11 @@ jobs:
           git add -A
           git commit -m "chore: promote from @next" --no-verify
           git push --follow-tags
+
+      - name: Record the release commit
+        # Before changesets/action, which may switch to its Release PR branch.
+        id: release-sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Create Release PR or publish to npm
         id: changesets
@@ -130,7 +141,8 @@ jobs:
     name: WordPress plugin (${{ github.ref_name }})
     runs-on: ubuntu-latest
     needs: packages
-    # trunk: only once the Release PR has been merged (no pending changesets).
+    # trunk: only when no changesets are pending, that is after the promote step
+    # or after a hotfix Release PR is merged.
     # develop: every run, since prerelease mode keeps consumed changesets on disk.
     # The tag check below makes both idempotent.
     if: >-
@@ -144,6 +156,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Read the plugin version from the commit the packages job released,
+          # not from the commit that started the run.
+          ref: ${{ needs.packages.outputs.releaseSha }}
 
       - name: Check whether this plugin version is already released
         id: plugin
@@ -207,6 +223,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.plugin.outputs.version }}
+          RELEASE_SHA: ${{ needs.packages.outputs.releaseSha }}
         run: |
           TAG="@headstartwp/headstartwp@${VERSION}"
           # The section of the plugin CHANGELOG for this version.
@@ -215,7 +232,7 @@ jobs:
           [ -s plugin-notes.md ] || echo "See wp/headless-wp/CHANGELOG.md" > plugin-notes.md
           PRERELEASE=""
           [ "$TARGET_BRANCH" = "next" ] && PRERELEASE="--prerelease"
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" \
+          gh release create "$TAG" --target "$RELEASE_SHA" --title "$TAG" \
             --notes-file plugin-notes.md $PRERELEASE
 
   back-merge:
