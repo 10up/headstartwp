@@ -35,19 +35,50 @@ const MARKER = '__setHeadstartWPConfig';
  * @returns the offset at which the injected code should be inserted
  */
 export function getDirectivePrologueEnd(source: string): number {
-	// matches leading comments/whitespace followed by a quoted directive and an optional semicolon
-	const directive = /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(['"])use [a-z-]+\1\s*;?/;
-
-	let offset = 0;
+	// A single forward scan (no backtracking): skip whitespace and comments, then take one
+	// directive, and repeat until the next token is not a directive.
+	const directive = /(['"])use [a-z-]+\1/y;
+	let end = 0;
+	let i = 0;
 
 	for (;;) {
-		const match = directive.exec(source.slice(offset));
-
-		if (!match) {
-			return offset;
+		// skip whitespace and comments
+		for (;;) {
+			if (i < source.length && /\s/.test(source[i])) {
+				i++;
+			} else if (source.startsWith('//', i)) {
+				const newline = source.indexOf('\n', i + 2);
+				if (newline === -1) {
+					return end;
+				}
+				i = newline + 1;
+			} else if (source.startsWith('/*', i)) {
+				const close = source.indexOf('*/', i + 2);
+				if (close === -1) {
+					return end;
+				}
+				i = close + 2;
+			} else {
+				break;
+			}
 		}
 
-		offset += match[0].length;
+		directive.lastIndex = i;
+		const match = directive.exec(source);
+
+		if (!match) {
+			return end;
+		}
+
+		i += match[0].length;
+		while (i < source.length && /\s/.test(source[i])) {
+			i++;
+		}
+		if (source[i] === ';') {
+			i++;
+		}
+
+		end = i;
 	}
 }
 
