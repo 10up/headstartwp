@@ -163,8 +163,8 @@ RESULT;
 	 */
 	public function test_set_block_attributes_tag_api_preserves_dollar_signs() {
 		$placeholder = '___HEADSTARTWP_BLOCK_ATTRS___';
-		$html         = '<p data-wp-block="' . $placeholder . '"></p>';
-		$attrs_json   = wp_json_encode(
+		$html        = '<p data-wp-block="' . $placeholder . '"></p>';
+		$attrs_json  = wp_json_encode(
 			[
 				'content' => '$50 million',
 				'level'   => 2,
@@ -194,11 +194,13 @@ RESULT;
 				<!-- /wp:paragraph -->
 				MARKUP
 			);
+		// Newer WordPress versions add a default class to the paragraph block.
+		$paragraph_class       = str_contains( $html, 'class="wp-block-paragraph"' ) ? 'class="wp-block-paragraph" ' : '';
 		$dom_expected          = <<<RESULT
-			<p data-wp-block-name="core/paragraph" data-wp-block='{"dropCap":false}'>The temperature is 23&deg;C &#9728;&#65039; (sun emoji) and &copy; (copyright symbol). HTML entity for Degrees: &deg;.</p>
+			<p {$paragraph_class}data-wp-block-name="core/paragraph" data-wp-block='{"dropCap":false}'>The temperature is 23&deg;C &#9728;&#65039; (sun emoji) and &copy; (copyright symbol). HTML entity for Degrees: &deg;.</p>
 			RESULT;
 		$html_tag_api_expected = <<<RESULT
-			<p data-wp-block-name="core/paragraph" data-wp-block="{&quot;dropCap&quot;:false}">The temperature is 23&deg;C &#9728;&#65039; (sun emoji) and &copy; (copyright symbol). HTML entity for Degrees: &deg;.</p>
+			<p {$paragraph_class}data-wp-block-name="core/paragraph" data-wp-block="{&quot;dropCap&quot;:false}">The temperature is 23&deg;C &#9728;&#65039; (sun emoji) and &copy; (copyright symbol). HTML entity for Degrees: &deg;.</p>
 			RESULT;
 
 		$dom_output = $this->parser->render_block( $html, $block, $instance );
@@ -486,6 +488,7 @@ RESULT;
 					'sizeSlug'        => 'large',
 					'linkDestination' => 'none',
 					'alt'             => '',
+					'isDecorative'    => false,
 				],
 				'<!-- wp:image {"id":28,"sizeSlug":"large","linkDestination":"none"} --> <figure class="wp-block-image size-large"><img src="http://example.com/image.jpg" alt="" class="wp-image-28"/></figure><!-- /wp:image -->',
 			],
@@ -547,6 +550,22 @@ RESULT;
 		$parsed_attributes = json_decode( $block_data_attr, true );
 
 		$this->assertIsArray( $parsed_attributes, 'Block data should decode to valid JSON array' );
+
+		// Newer WordPress versions add attributes with default values (for example, isDecorative on core/image).
+		// Expect those defaults, so the test passes on older and newer WordPress versions.
+		$block_type = \WP_Block_Type_Registry::get_instance()->get_registered( $expected_block_name );
+		if ( $block_type && is_array( $block_type->attributes ) ) {
+			foreach ( $block_type->attributes as $attribute_name => $attribute_schema ) {
+				if (
+					! array_key_exists( $attribute_name, $expected_attributes )
+					&& array_key_exists( $attribute_name, $parsed_attributes )
+					&& is_array( $attribute_schema )
+					&& array_key_exists( 'default', $attribute_schema )
+				) {
+					$expected_attributes[ $attribute_name ] = $attribute_schema['default'];
+				}
+			}
+		}
 		$this->assertEquals( $expected_block_name, $block_name_attr, 'Block name should match expected' );
 		$this->assertEquals( $expected_attributes, $parsed_attributes, 'Block attributes should match expected (encoded: ' . $enhanced_block . ')' );
 	}
