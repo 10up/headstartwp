@@ -63,7 +63,12 @@ You can point the starters at a real WordPress site instead. Change `MOCK` in `r
 
 - `next/font/google` is served by `lib/google-fonts-mock.js` through Next's
   `NEXT_FONT_GOOGLE_MOCKED_RESPONSES`, so builds work without access to Google.
-- Each page is requested once to warm it up, and the second response is recorded. On a first render,
-  streaming placeholders can appear depending on timing.
+- Each page is requested once to warm it up, and the second response is recorded.
+- How much of a page React streams after the first flush depends on server speed. On a slow server,
+  a `Suspense` boundary arrives as a placeholder plus hidden content that a script swaps in. The capture
+  does that swap itself, so a streamed page and the same page rendered in one pass compare equal.
+  Links and images are counted outside `<script>` blocks.
+- `MOCK_WP_DELAY_MS=1500` delays the mock's post list responses, to reproduce slow backends and streaming
+  locally.
 - The starters come from commit `f67617f`, the last commit that had them, as they shipped with core 1.6.1 and
   next 1.5.2. Set `STARTER_REF` to a full commit SHA to use another version.

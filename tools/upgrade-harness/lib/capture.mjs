@@ -37,6 +37,34 @@ function stripTags(html) {
 	return text.replace(/[<>]/g, ' ');
 }
 
+// React streams a Suspense boundary that is not ready at the first flush as a placeholder
+// (<!--$?--><template id="B:n"></template>…<!--/$-->), then sends the content later in
+// <div hidden id="S:n">…</div> and a script that swaps it in. How much streams depends on
+// server timing, not on the code. Do the swap here, so a streamed page and the same page
+// rendered in one pass capture the same.
+function resolveStreamedBoundaries(html) {
+	const segments = new Map();
+	const opener = /<div hidden id="S:([^"]+)">/g;
+	let result = html;
+	let match;
+	while ((match = opener.exec(result))) {
+		// Find the matching </div>, counting nested divs.
+		const tags = /<div\b[^>]*>|<\/div\s*>/gi;
+		tags.lastIndex = match.index + match[0].length;
+		let depth = 1;
+		let tag;
+		while (depth > 0 && (tag = tags.exec(result))) depth += tag[0][1] === '/' ? -1 : 1;
+		if (depth !== 0) break;
+		segments.set(match[1], result.slice(match.index + match[0].length, tag.index));
+		result = result.slice(0, match.index) + result.slice(tags.lastIndex);
+		opener.lastIndex = match.index;
+	}
+	return result.replace(
+		/<!--\$\?--><template id="B:([^"]+)"><\/template>[\s\S]*?<!--\/\$-->/g,
+		(pending, id) => (segments.has(id) ? `<!--$-->${segments.get(id)}<!--/$-->` : pending),
+	);
+}
+
 // Remove build-specific noise so two builds of the same content compare equal.
 // Apply a replacement until nothing changes, so removed markup cannot re-form.
 function replaceUntilStable(text, pattern, replacement) {
@@ -101,7 +129,7 @@ for (const p of paths) {
 			.catch(() => {});
 		const res = await fetch(base + p, { redirect: 'follow' });
 		status = res.status;
-		html = await res.text();
+		html = resolveStreamedBoundaries(await res.text());
 	} catch (e) {
 		html = String(e);
 		failures++;
@@ -109,6 +137,8 @@ for (const p of paths) {
 	const ms = Date.now() - started;
 	const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? html;
 	const text = visibleText(body);
+	// Count elements outside scripts: inline scripts can contain "<a" in code (for example "b<a.length").
+	const markup = replaceUntilStable(body, /<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ' ');
 	const file = p === '/' ? 'index' : p.replace(/^\/|\/$/g, '').replace(/\//g, '__');
 	writeFileSync(`${out}/html/${file}.html`, normalize(html));
 	summary[p] = {
@@ -123,8 +153,8 @@ for (const p of paths) {
 				'localhost:PORT',
 			) ?? null,
 		h1: first(/<h1[^>]*>([\s\S]*?)<\/h1>/i, body),
-		links: (body.match(/<a\b/gi) || []).length,
-		images: (body.match(/<img\b/gi) || []).length,
+		links: (markup.match(/<a\b/gi) || []).length,
+		images: (markup.match(/<img\b/gi) || []).length,
 		textLength: text.length,
 		textHash: createHash('sha1').update(text).digest('hex').slice(0, 12),
 		text: text.slice(0, 4000),
