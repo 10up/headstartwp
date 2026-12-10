@@ -10,23 +10,41 @@ const paths = readFileSync(urlsFile, 'utf8')
 	.filter((l) => l && !l.startsWith('#'));
 mkdirSync(`${out}/html`, { recursive: true });
 
-const decode = (s) =>
-	s
-		.replace(/&amp;/g, '&')
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/&quot;/g, '"')
-		.replace(/&#0?39;|&#x27;/g, "'")
-		.replace(/&nbsp;/g, ' ');
+// Decode each entity once, in a single pass, so "&amp;lt;" becomes "&lt;" and not "<".
+const ENTITIES = {
+	amp: '&',
+	lt: '<',
+	gt: '>',
+	quot: '"',
+	'#39': "'",
+	'#039': "'",
+	'#x27': "'",
+	nbsp: ' ',
+};
+const decode = (s) => s.replace(/&(amp|lt|gt|quot|#0?39|#x27|nbsp);/g, (_, e) => ENTITIES[e]);
+
+// Strip non-visible blocks and tags. Repeat until nothing changes, so nested or broken
+// markup cannot leave a tag behind. The result is only compared, never rendered.
+function stripTags(html) {
+	let previous;
+	let text = html;
+	do {
+		previous = text;
+		text = text
+			.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1\s*>/gi, ' ')
+			.replace(/<\/?[a-z!][^>]*>/gi, ' ');
+	} while (text !== previous);
+	return text.replace(/[<>]/g, ' ');
+}
 
 // Remove build-specific noise so two builds of the same content compare equal.
 function normalize(html) {
 	return html
 		.replace(
-			/<script id="__NEXT_DATA__"[^>]*>[\s\S]*?<\/script>/g,
+			/<script id="__NEXT_DATA__"[^>]*>[\s\S]*?<\/script\s*>/gi,
 			'<script id="__NEXT_DATA__">…</script>',
 		)
-		.replace(/<script\b[^>]*>self\.__next_f\.push[\s\S]*?<\/script>/g, '')
+		.replace(/<script\b[^>]*>self\.__next_f\.push[\s\S]*?<\/script\s*>/gi, '')
 		.replace(/\/_next\/static\/[^"' )]+/g, '/_next/static/…')
 		.replace(/"buildId":"[^"]+"/g, '"buildId":"…"')
 		.replace(/\b(nonce|data-precedence|data-href)="[^"]*"/g, '$1="…"')
@@ -36,20 +54,12 @@ function normalize(html) {
 }
 
 function visibleText(html) {
-	return decode(
-		html
-			.replace(/<script[\s\S]*?<\/script>/gi, ' ')
-			.replace(/<style[\s\S]*?<\/style>/gi, ' ')
-			.replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
-			.replace(/<[^>]+>/g, ' '),
-	)
-		.replace(/\s+/g, ' ')
-		.trim();
+	return decode(stripTags(html)).replace(/\s+/g, ' ').trim();
 }
 
 const first = (re, html) => {
 	const m = html.match(re);
-	return m ? decode(m[1].replace(/<[^>]+>/g, '').trim()) : null;
+	return m ? decode(stripTags(m[1])).replace(/\s+/g, ' ').trim() : null;
 };
 
 const summary = {};
