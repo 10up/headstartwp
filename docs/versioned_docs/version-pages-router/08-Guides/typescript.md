@@ -4,7 +4,7 @@ sidebar_label: TypeScript
 
 # TypeScript
 
-HeadstartWP offer first-class support for TypeScript. In this guide we document how to leverage TypeScript with HeadstartWP and the Next.js pages router. We also recommend reviewing the official Next.js [docs for TypeScript](https://nextjs.org/docs/pages/building-your-application/configuring/typescript) as using default [HeadstartWP project](https://github.com/10up/headstartwp/tree/develop/projects/wp-nextjs) as a reference for building with TypeScript.
+HeadstartWP offer first-class support for TypeScript. In this guide we document how to leverage TypeScript with HeadstartWP and the Next.js pages router. We also recommend reviewing the official Next.js [docs for TypeScript](https://nextjs.org/docs/pages/building-your-application/configuring/typescript) as using default [HeadstartWP project](https://github.com/10up/headstartwp/tree/761f4bebff8fe136c9a85bf25daf9afb857395f2/projects/wp-nextjs) as a reference for building with TypeScript.
 
 ## getStaticProps, getServerSideProps and page props
 
@@ -152,4 +152,4 @@ interface Window {
 
 ## Running the typecheck
 
-By default Next.js will run `tsc` to validate your types. If type checking fails your build will fail. Therefore we recommend running `tsc --noEmit` before commiting and/or on your CI prior to merging PRs.
+By default Next.js will run `tsc` to validate your types. If type checking fails your build will fail. Therefore we recommend running `tsc --noEmit` before committing and/or on your CI prior to merging PRs.

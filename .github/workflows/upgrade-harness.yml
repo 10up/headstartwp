@@ -1,0 +1,65 @@
+# Upgrade harness: checks that a release candidate is a safe upgrade for existing
+# projects. Installs the HeadstartWP starter projects on the baseline version,
+# upgrades only the HeadstartWP packages to the candidate version, and compares
+# type-check, build, bundle sizes and rendered pages. See tools/upgrade-harness/README.md.
+name: Upgrade harness
+
+on:
+  # The develop -> trunk PR is the stable release. Compare current stable with @next.
+  pull_request:
+    branches:
+      - trunk
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Baseline version or dist-tag (what existing projects run today)'
+        default: 'latest'
+        required: true
+      candidate:
+        description: 'Candidate version or dist-tag (what they would upgrade to)'
+        default: 'next'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  harness:
+    name: Compare ${{ inputs.baseline || 'latest' }} with ${{ inputs.candidate || 'next' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run upgrade harness
+        env:
+          BASELINE: ${{ inputs.baseline || 'latest' }}
+          CANDIDATE: ${{ inputs.candidate || 'next' }}
+        run: bash tools/upgrade-harness/run.sh "$BASELINE" "$CANDIDATE"
+
+      - name: Add report to job summary
+        if: always()
+        run: |
+          if [ -f tools/upgrade-harness/results/report.md ]; then
+            cat tools/upgrade-harness/results/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The harness did not produce a report. Check the run log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upgrade-harness-results
+          path: tools/upgrade-harness/results/
+          retention-days: 30

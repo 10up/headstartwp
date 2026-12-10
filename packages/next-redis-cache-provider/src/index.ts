@@ -8,15 +8,17 @@ import { CacheFs } from 'next/dist/shared/lib/utils';
 import path from 'path';
 import {
 	GetIncrementalFetchCacheContext,
-	GetIncrementalResponseCacheContext,
 	SetIncrementalFetchCacheContext,
-	SetIncrementalResponseCacheContext,
 } from 'next/dist/server/response-cache/types';
+
+// Derive the context types from Next's own CacheHandler signature, so the guards
+// keep working when Next adds context types (15.5.26+ added image cache contexts).
+type GetCacheContext = Parameters<CacheHandler['get']>[1];
+type SetCacheContext = Parameters<CacheHandler['set']>[2];
 
 export function getRedisClient(lazyConnect = false) {
 	const [vipHost, vipPort] = process.env.VIP_REDIS_PRIMARY?.split(':') || [undefined, undefined];
-	const host =
-		vipHost || process.env.NEXT_REDIS_URL || process.env.NEXT_REDIS_HOST || 'localhost';
+	const host = vipHost || process.env.NEXT_REDIS_URL || process.env.NEXT_REDIS_HOST || 'localhost';
 	const port = parseInt(
 		vipPort ||
 			process.env.NEXT_REDIS_PORT ||
@@ -64,13 +66,13 @@ export function initRedisClient() {
 }
 
 function isSetIncrementalFetchCacheContext(
-	ctx: SetIncrementalFetchCacheContext | SetIncrementalResponseCacheContext,
+	ctx: SetCacheContext,
 ): ctx is SetIncrementalFetchCacheContext {
 	return 'tags' in ctx;
 }
 
 function isGetIncrementalFetchCacheContext(
-	ctx: GetIncrementalFetchCacheContext | GetIncrementalResponseCacheContext,
+	ctx: GetCacheContext,
 ): ctx is GetIncrementalFetchCacheContext {
 	return 'revalidate' in ctx;
 }
