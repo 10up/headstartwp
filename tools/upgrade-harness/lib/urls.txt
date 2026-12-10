@@ -1,0 +1,18 @@
+# One path per line. Blank lines and lines starting with # are ignored.
+/
+/sample-page/
+/about-us/
+/privacy-policy/
+/debug-blocks/
+/internal-link-test/
+/2020/05/07/modi-qui-dignissimos-sed-assumenda-sint-iusto/
+/modi-qui-dignissimos-sed-assumenda-sint-iusto/
+/blog/
+/blog/page/2/
+/blog/page/3/
+/category/news/
+/category/uncategorized/
+/tag/headless/
+/author/jane/
+/search/ipsum/
+/does-not-exist/
