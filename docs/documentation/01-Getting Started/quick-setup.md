@@ -17,28 +17,28 @@ If you're new to Next.js App Router, we recommend reviewing [Next.js App Router 
 
 ## Installation
 
-HeadstartWP does not ship a starter project. Instead, the repository contains [PRDs](https://github.com/10up/headstartwp/blob/develop/prds/README.md)
+HeadstartWP does not ship a starter project. Instead, the repository contains [PRDs](https://github.com/10up/headstartwp/blob/trunk/prds/README.md)
 (product requirement documents) written for LLM coding agents such as Claude, Cursor or Copilot. Each PRD
 describes a complete project — its routes, configuration, and acceptance criteria — and the agent
 generates it for you against the package versions you're installing.
 
 1. Create an empty directory for your project.
-2. Give your agent [`00-foundation.md`](https://github.com/10up/headstartwp/blob/develop/prds/00-foundation.md) and the PRD that fits what you're building.
-   Most new projects should use the [App Router starter PRD](https://github.com/10up/headstartwp/blob/develop/prds/app-router-starter.md).
+2. Give your agent [`00-foundation.md`](https://github.com/10up/headstartwp/blob/trunk/prds/00-foundation.md) and the PRD that fits what you're building.
+   Most new projects should use the [App Router starter PRD](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-starter.md).
 3. Describe what's specific to your project. For example:
 
 ```text
 Read prds/00-foundation.md and prds/app-router-starter.md from
-https://github.com/10up/headstartwp/tree/develop/prds and stand up a new HeadstartWP project in this
+https://github.com/10up/headstartwp/tree/trunk/prds and stand up a new HeadstartWP project in this
 directory. My WordPress backend is https://cms.example.com. We use Tailwind. Verify each acceptance
 criterion before you finish and tell me which ones you could not verify.
 ```
 
 4. Run `npm run dev` and open http://localhost:3000.
 
-Other PRDs cover [multisite](https://github.com/10up/headstartwp/blob/develop/prds/app-router-multisite.md), [Polylang](https://github.com/10up/headstartwp/blob/develop/prds/app-router-polylang.md),
-[ElasticPress search](https://github.com/10up/headstartwp/blob/develop/prds/app-router-elasticpress-search.md),
-[universal blocks](https://github.com/10up/headstartwp/blob/develop/prds/universal-blocks.md), and legacy Pages Router setups.
+Other PRDs cover [multisite](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-multisite.md), [Polylang](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-polylang.md),
+[ElasticPress search](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-elasticpress-search.md),
+[universal blocks](https://github.com/10up/headstartwp/blob/trunk/prds/universal-blocks.md), and legacy Pages Router setups.
 
 If you'd rather wire things up by hand, see [Setting up manually](/learn/getting-started/setting-up-manually).
 

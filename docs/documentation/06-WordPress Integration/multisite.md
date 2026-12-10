@@ -11,7 +11,7 @@ The `sites` option allows specifying as many sites you want to connect to your a
 
 This feature does not require that all sites belong to the same multisite, you're free to connect the Next.js app to a completely separate WordPress instance, as long as that instance implements what your Next.js app needs.
 
-Take a look at the [App Router multisite PRD](https://github.com/10up/headstartwp/blob/develop/prds/app-router-multisite.md) to familiarize yourself with the set-up.
+Take a look at the [App Router multisite PRD](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-multisite.md) to familiarize yourself with the set-up.
 
 ## Usage
 
@@ -184,5 +184,5 @@ This provides a powerful way of powering complex multi-tenant apps that shares a
 
 ## Reference PRD
 
-The [App Router multisite PRD](https://github.com/10up/headstartwp/blob/develop/prds/app-router-multisite.md) describes a complete multisite implementation with the App Router. Give it (with [`00-foundation.md`](https://github.com/10up/headstartwp/blob/develop/prds/00-foundation.md)) to an LLM coding agent to stand up a multisite project.
+The [App Router multisite PRD](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-multisite.md) describes a complete multisite implementation with the App Router. Give it (with [`00-foundation.md`](https://github.com/10up/headstartwp/blob/trunk/prds/00-foundation.md)) to an LLM coding agent to stand up a multisite project.
 

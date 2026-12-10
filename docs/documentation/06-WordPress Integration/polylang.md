@@ -112,14 +112,14 @@ src/app/
 
 ### Reference PRD
 
-The [App Router + Polylang PRD](https://github.com/10up/headstartwp/blob/develop/prds/app-router-polylang.md) describes a complete Polylang integration with HeadstartWP, including:
+The [App Router + Polylang PRD](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-polylang.md) describes a complete Polylang integration with HeadstartWP, including:
 
 - Full App Router setup with `[lang]` routing
 - Per-language front pages and menus
 - A language switcher requirement
 - WordPress configuration prerequisites and common pitfalls
 
-Give it (with [`00-foundation.md`](https://github.com/10up/headstartwp/blob/develop/prds/00-foundation.md)) to an LLM coding agent to stand up a multilingual project.
+Give it (with [`00-foundation.md`](https://github.com/10up/headstartwp/blob/trunk/prds/00-foundation.md)) to an LLM coding agent to stand up a multilingual project.
 
 
 ## How it Works

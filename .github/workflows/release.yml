@@ -104,10 +104,7 @@ jobs:
           createGithubReleases: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Optional fallback while trusted publishing is being set up on
-          # npmjs.com. When this secret is absent or empty, changesets/action
-          # uses OIDC. Delete the secret once trusted publishing works.
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # npm publishes through trusted publishing (OIDC). No npm token is used.
           NPM_CONFIG_PROVENANCE: 'true'
 
       - name: Summary
