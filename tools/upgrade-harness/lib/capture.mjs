@@ -38,13 +38,30 @@ function stripTags(html) {
 }
 
 // Remove build-specific noise so two builds of the same content compare equal.
+// Apply a replacement until nothing changes, so removed markup cannot re-form.
+function replaceUntilStable(text, pattern, replacement) {
+	let previous;
+	let result = text;
+	do {
+		previous = result;
+		result = result.replace(pattern, replacement);
+	} while (result !== previous);
+	return result;
+}
+
 function normalize(html) {
-	return html
-		.replace(
-			/<script id="__NEXT_DATA__"[^>]*>[\s\S]*?<\/script\s*>/gi,
-			'<script id="__NEXT_DATA__">…</script>',
-		)
-		.replace(/<script\b[^>]*>self\.__next_f\.push[\s\S]*?<\/script\s*>/gi, '')
+	// Page data and RSC payloads differ on every build. Replace them with markers.
+	let result = replaceUntilStable(
+		html,
+		/<script id="__NEXT_DATA__"[^>]*>[\s\S]*?<\/script\s*>/gi,
+		'<!-- next-data -->',
+	);
+	result = replaceUntilStable(
+		result,
+		/<script\b[^>]*>self\.__next_f\.push[\s\S]*?<\/script\s*>/gi,
+		'<!-- rsc-payload -->',
+	);
+	return result
 		.replace(/\/_next\/static\/[^"' )]+/g, '/_next/static/…')
 		.replace(/"buildId":"[^"]+"/g, '"buildId":"…"')
 		.replace(/\b(nonce|data-precedence|data-href)="[^"]*"/g, '$1="…"')
