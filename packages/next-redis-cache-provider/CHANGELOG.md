@@ -1,5 +1,12 @@
 # @10up/next-redis-cache-provider
 
+## 2.0.1
+
+### Patch Changes
+
+- d36260b: Fix type errors with Next.js 15.5.26 and later, which added image cache context types to the `CacheHandler` interface.
+- d1dc425: Publish from the new automated Release workflow with npm provenance. `package.json` now declares `repository` (required for provenance). No runtime changes.
+
 ## 2.0.1-next.1
 
 ### Patch Changes
