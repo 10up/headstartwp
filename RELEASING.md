@@ -26,7 +26,7 @@ every PR and shows which packages would be released in the run summary.
 | Branch | npm dist-tag | Plugin repo branch | Release PR title |
 | --- | --- | --- | --- |
 | `develop` | `next` (prerelease, e.g. `1.7.0-next.0`) | `next` | `Release (next)` |
-| `trunk` | `latest` | `trunk` | `Release` |
+| `trunk` | `latest` | `trunk` | `Release` (hotfixes only, see below) |
 
 On every push to `develop` or `trunk`, the Release workflow:
 
@@ -48,12 +48,18 @@ On every push to `develop` or `trunk`, the Release workflow:
 1. Merge feature PRs (with changesets) into `develop`. The workflow puts `develop` into prerelease mode
    (`.changeset/pre.json`) and maintains the `Release (next)` PR.
 2. Merge `Release (next)` to publish `@next`. Test it.
-3. Open a PR from `develop` into `trunk` and merge it. The workflow exits prerelease mode ("promote from
-   @next") and opens the `Release` PR with stable versions.
-4. Merge `Release` to publish `@latest`, the plugin, and the GitHub Releases.
-5. Merge the automated back-merge PR into `develop`.
+3. Open a PR from `develop` into `trunk`. The **Upgrade harness** check on that PR compares the current
+   `@latest` with `@next` in the starter projects. Its report is in the run summary.
+4. Merge the PR with **Create a merge commit**. In the same run, the workflow exits prerelease mode, commits
+   the stable versions to `trunk` ("chore: promote from @next"), and publishes `@latest`, the plugin and
+   the GitHub Releases. There is no `Release` PR in this step.
+5. Merge the automated back-merge PR into `develop` with a merge commit.
 
-Hotfixes can go straight to `trunk` with a changeset. The same flow applies from step 4.
+After a stable release, the `next` dist-tag still points to the last prerelease. The next prerelease from
+`develop` moves it forward.
+
+Hotfixes can go straight to `trunk` with a changeset. Because `trunk` is not in prerelease mode, the
+workflow opens a `Release` PR for them. Merge it to publish, then merge the back-merge PR.
 
 ## One-time setup (maintainers)
 
@@ -81,6 +87,9 @@ and approve pull requests** enabled, so the workflow can open the Release and ba
 
 ### Branch protection
 
+`develop` requires one approving review. The back-merge PR is opened by `github-actions[bot]`, so a
+maintainer can approve it.
+
 If `trunk` or `develop` requires status checks, PRs opened by `GITHUB_TOKEN` (the Release and back-merge
 PRs) don't trigger workflows. Re-run checks by closing and reopening the PR, or pushing an empty commit to
 its branch. The "promote from @next" step pushes directly to `trunk`, so `github-actions[bot]` must be
@@ -92,6 +101,7 @@ allowed to bypass protection there if direct pushes are restricted.
   workflow filename `release.yml` and repository), or a package is missing from the list above.
 - **`E422` provenance error:** the package's `repository.url` must point at `github.com/10up/headstartwp`.
 - **Plugin didn't release:** its version was already tagged in `10up/headstartwp-plugin`. Add a changeset
-  for `@headstartwp/headstartwp`.
+  for `@headstartwp/headstartwp`. The plugin job reads the version from the commit the npm job released
+  (on `trunk`, the "promote from @next" commit), not from the commit that started the run.
 - **Re-run a release:** use **Actions → Release → Run workflow** on the branch. Every step is idempotent:
   already-published versions and existing plugin tags are skipped.
