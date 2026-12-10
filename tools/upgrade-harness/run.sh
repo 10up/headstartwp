@@ -11,7 +11,12 @@
 #      (default: next), keeping every other dependency at the same version.
 #   5. Repeats step 3 and compares the results.
 #
-# Usage: ./run.sh [baseline-tag] [candidate-tag]
+# Usage: ./run.sh [baseline] [candidate]
+#   baseline, candidate: an npm dist-tag or version, or a folder of `npm pack` tarballs
+#   (to test packages before they are published).
+# For a major release, set CANDIDATE_STARTER_REF (or the candidate-starters.ref file) to a
+# commit whose starters were upgraded for the candidate. The candidate then runs those
+# starters, installed fresh, instead of the baseline project with only HeadstartWP upgraded.
 # Needs: Node >= 20, npm, git, curl. Results go to ./results/.
 set -uo pipefail
 
@@ -24,13 +29,22 @@ REPO_URL="${REPO_URL:-https://github.com/10up/headstartwp}"
 # The starter projects as they shipped with HeadstartWP 1.6.1 / 1.5.2. They were removed
 # from the repo afterwards, so pin the last commit that has them.
 STARTER_REF="${STARTER_REF:-f67617fd7868a5e6134c1c8f281427ce33de0bd2}"
+# Starters upgraded for a major release. Empty means the candidate reuses the baseline project.
+if [ -z "${CANDIDATE_STARTER_REF+x}" ] && [ -f "$HERE/candidate-starters.ref" ]; then
+	CANDIDATE_STARTER_REF="$(tr -d '[:space:]' <"$HERE/candidate-starters.ref")"
+fi
+CANDIDATE_STARTER_REF="${CANDIDATE_STARTER_REF:-}"
 MOCK_PORT="${MOCK_PORT:-8899}"
 MOCK="http://127.0.0.1:$MOCK_PORT"
 HSWP_PACKAGES=(@headstartwp/core @headstartwp/next @10up/next-redis-cache-provider)
 
 export NEXT_TELEMETRY_DISABLED=1
-# next/font/google cannot reach Google in some CI sandboxes. Serve a fixed stylesheet instead.
-export NEXT_FONT_GOOGLE_MOCKED_RESPONSES="$HERE/lib/google-fonts-mock.js"
+# Where Google Fonts is unreachable, set MOCK_GOOGLE_FONTS=1 to serve a fixed stylesheet to
+# next/font/google. This works with webpack builds (Next.js 15) only: Turbopack (Next.js 16)
+# still downloads the font file. GitHub-hosted runners reach Google, so CI leaves it off.
+if [ "${MOCK_GOOGLE_FONTS:-0}" = 1 ]; then
+	export NEXT_FONT_GOOGLE_MOCKED_RESPONSES="$HERE/lib/google-fonts-mock.js"
+fi
 
 mkdir -p "$WORK" "$RESULTS"
 rm -rf "$RESULTS"/*
@@ -54,16 +68,45 @@ trap 'kill $MOCK_PID 2>/dev/null; stop_site' EXIT
 for _ in $(seq 1 50); do curl -sf "$MOCK/wp-json/" >/dev/null && break; sleep 0.2; done
 
 # ---- starters ---------------------------------------------------------------
-if [ "$(git -C "$WORK/src-repo" rev-parse HEAD 2>/dev/null)" != "$STARTER_REF" ] || [ ! -d "$WORK/src-repo/projects" ]; then
-	log "Fetching starter projects from $STARTER_REF"
-	rm -rf "$WORK/src-repo"
-	git init -q "$WORK/src-repo"
-	git -C "$WORK/src-repo" remote add origin "$REPO_URL"
-	git -C "$WORK/src-repo" sparse-checkout set projects/wp-nextjs projects/wp-nextjs-app
-	git -C "$WORK/src-repo" fetch -q --depth 1 --filter=blob:none origin "$STARTER_REF"
-	git -C "$WORK/src-repo" checkout -q FETCH_HEAD
-fi
+fetch_starters() {
+	local ref="$1" dest="$2"
+	if [ "$(git -C "$dest" rev-parse HEAD 2>/dev/null)" != "$ref" ] || [ ! -d "$dest/projects" ]; then
+		log "Fetching starter projects from $ref"
+		rm -rf "$dest"
+		git init -q "$dest"
+		git -C "$dest" remote add origin "$REPO_URL"
+		git -C "$dest" sparse-checkout set projects/wp-nextjs projects/wp-nextjs-app
+		git -C "$dest" fetch -q --depth 1 --filter=blob:none origin "$ref"
+		git -C "$dest" checkout -q FETCH_HEAD
+	fi
+}
+fetch_starters "$STARTER_REF" "$WORK/src-repo"
 echo "starter commit: $(git -C "$WORK/src-repo" rev-parse HEAD)" >"$RESULTS/meta.txt"
+if [ -n "$CANDIDATE_STARTER_REF" ]; then
+	fetch_starters "$CANDIDATE_STARTER_REF" "$WORK/src-repo-candidate"
+	{
+		echo
+		echo "candidate starter commit: $(git -C "$WORK/src-repo-candidate" rev-parse HEAD)"
+		echo
+		echo "The candidate uses starters upgraded for this release, installed fresh. Differences can come"
+		echo "from those upgrades (Next.js, React, project code), not only from HeadstartWP."
+	} >>"$RESULTS/meta.txt"
+fi
+
+# The install arguments for one release: "pkg@tag" for each package, or the matching
+# tarballs when the release is a folder of `npm pack` output.
+pins_for() {
+	local release="$1" p file
+	for p in "${HSWP_PACKAGES[@]}"; do
+		if [ -d "$release" ]; then
+			file=$(ls "$release/$(echo "${p#@}" | tr / -)"-[0-9]*.tgz 2>/dev/null | head -1)
+			[ -n "$file" ] || { echo "No tarball for $p in $release" >&2; return 1; }
+			(cd "$(dirname "$file")" && printf '%s\n' "$PWD/$(basename "$file")")
+		else
+			printf '%s\n' "$p@$release"
+		fi
+	done
+}
 
 run_variant() {
 	local project="$1" variant="$2" port="$3" dir="$WORK/$1-$2" out="$RESULTS/$1/$2"
@@ -73,13 +116,18 @@ run_variant() {
 	if [ "$variant" = baseline ]; then
 		rm -rf "$dir" && cp -R "$WORK/src-repo/projects/$project" "$dir"
 		local pins=()
-		for p in "${HSWP_PACKAGES[@]}"; do pins+=("$p@$BASELINE"); done
+		mapfile -t pins < <(pins_for "$BASELINE")
+		(cd "$dir" && npm install --no-audit --no-fund --loglevel=error "${pins[@]}") >"$out/install.log" 2>&1
+	elif [ -n "$CANDIDATE_STARTER_REF" ]; then
+		rm -rf "$dir" && cp -R "$WORK/src-repo-candidate/projects/$project" "$dir"
+		local pins=()
+		mapfile -t pins < <(pins_for "$CANDIDATE")
 		(cd "$dir" && npm install --no-audit --no-fund --loglevel=error "${pins[@]}") >"$out/install.log" 2>&1
 	else
 		rm -rf "$dir" && cp -R "$WORK/$project-baseline" "$dir"
 		rm -rf "$dir/.next" "$dir/node_modules"
 		local pins=()
-		for p in "${HSWP_PACKAGES[@]}"; do pins+=("$p@$CANDIDATE"); done
+		mapfile -t pins < <(pins_for "$CANDIDATE")
 		(cd "$dir" && npm ci --no-audit --no-fund --loglevel=error &&
 			npm install --no-audit --no-fund --loglevel=error "${pins[@]}") >"$out/install.log" 2>&1
 	fi
