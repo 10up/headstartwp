@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkheadless_doc)?globalThis.webpackChunkheadless_doc:globalThis.webpackChunkheadless_doc=[]).push([[35742],{27093(s){s.exports=JSON.parse('{"name":"docusaurus-plugin-content-docs","id":"default"}')}}]);
