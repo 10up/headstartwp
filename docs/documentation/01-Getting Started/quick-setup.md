@@ -61,7 +61,7 @@ src/
 │   └── api/                    # preview + revalidate route handlers
 ├── components/
 │   └── Blocks.tsx              # Gutenberg blocks renderer
-└── middleware.ts
+└── proxy.ts
 ```
 
 ### Environment Variables
