@@ -10,23 +10,31 @@ If you're new to Next.js, we recommend reviewing [Next.js docs](https://nextjs.o
 
 ## System Requirements
 
-- Node.js 16 or later
-- NPM >= 7
-- WordPress >= 5.9 (prior versions might work but haven't been tested).
+- Node.js 24 or later
+- npm 11 or later
+- WordPress with the HeadstartWP plugin installed
+- Next.js 15 and React 18 (HeadstartWP 1.x)
 
 ## Installation
 
-The easiest way to get started with HeadstartWP is by using `create-next-app` with the official starter project.
+HeadstartWP no longer ships a starter project. Instead, the repository contains
+[PRDs](https://github.com/10up/headstartwp/blob/trunk/prds/README.md) (product requirement documents)
+written for LLM coding agents such as Claude, Cursor or Copilot. Each PRD describes a complete project, and
+the agent generates it for you against the package versions you're installing.
 
-```bash
-npx create-next-app --use-npm -e https://github.com/10up/headstartwp/tree/trunk/projects/wp-nextjs
-```
+For a Pages Router project, give your agent
+[`00-foundation.md`](https://github.com/10up/headstartwp/blob/trunk/prds/00-foundation.md) and the
+[Pages Router starter PRD](https://github.com/10up/headstartwp/blob/trunk/prds/pages-router-starter.md).
+For multisite, use the [Pages Router multisite PRD](https://github.com/10up/headstartwp/blob/trunk/prds/pages-router-multisite.md).
 Then run `npm run dev` and open http://localhost:3000 in your browser.
+
+The pages in this section link to files in the
+[archived Pages Router starter project](https://github.com/10up/headstartwp/tree/761f4bebff8fe136c9a85bf25daf9afb857395f2/projects/wp-nextjs),
+the last version before the starter projects were removed.
 
 ### Environment Variables
 
-By default, the starter project will point to `js1.10up.com`. Either change the 
-`NEXT_PUBLIC_HEADLESS_WP_URL` variable or create a `.env.local` file to override the default env variables.
+Set `NEXT_PUBLIC_HEADLESS_WP_URL` to your WordPress URL, in your environment or in a `.env.local` file.
 
 If you're developing locally and using HTTPS with WordPress and you don't have valid certs, you will need to add `NODE_TLS_REJECT_UNAUTHORIZED=0` as an env variable
 

@@ -30,8 +30,8 @@ The `develop` branch is the development branch which means it contains the next 
 
 ### System requirements
 
-- [Node.js](https://nodejs.org/) >= 16.0.0.
-- [PHP](https://www.php.net/) >= 8.0.
+- [Node.js](https://nodejs.org/) >= 24.11.0 with npm >= 11.6.0.
+- [PHP](https://www.php.net/) >= 8.2 and [Composer](https://getcomposer.org/), for the WordPress plugin.
 - [Docker](https://www.docker.com/)
 
 ## Get the project running
@@ -39,8 +39,8 @@ The `develop` branch is the development branch which means it contains the next 
 First and foremost, run `npm install` from the root.
 
 - `npm run build` builds every package under `packages/`.
-- `npm run dev` watches and rebuilds all packages and starts the local WordPress instance (via `wp-env`)
-  at http://localhost:8888.
+- `npm run dev` watches and rebuilds all packages.
+- `npm run wp-env` starts the local WordPress instance (through `wp-env`) at http://localhost:8888.
 - `npm run test` runs the package unit tests.
 
 `npm install` also installs the Git hooks through Vite+ (`vp config`, run by the root `prepare` script).

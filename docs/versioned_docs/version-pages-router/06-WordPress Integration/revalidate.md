@@ -117,7 +117,7 @@ module.exports = withHeadstartWPConfig(nextConfig);
 ```
 
 :::info
-The HeadstartWP [scaffold](https://github.com/10up/headstartwp/tree/develop/projects/wp-nextjs) already includes the code above
+The HeadstartWP [scaffold](https://github.com/10up/headstartwp/tree/761f4bebff8fe136c9a85bf25daf9afb857395f2/projects/wp-nextjs) already includes the code above
 :::
 
 The code above checks for `NEXT_REDIS_URL` and `VIP_REDIS_PRIMARY` (which is specific for WordPress VIP hosting), however there are several other env variables you can use to configure your redis connection.

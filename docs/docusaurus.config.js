@@ -13,7 +13,6 @@ const config = {
 	// Links into the generated /api section are unavoidably broken when
 	// SKIP_TYPEDOC skips generation — downgrade so local builds still pass.
 	onBrokenLinks: process.env.SKIP_TYPEDOC ? 'warn' : 'throw',
-	onBrokenMarkdownLinks: 'warn',
 	favicon: 'img/favicon.ico',
 	organizationName: '10up', // Usually your GitHub org/user name.
 	projectName: 'headless-framework', // Usually your repo name.
@@ -21,6 +20,9 @@ const config = {
 	markdown: {
 		mermaid: true,
 		format: 'detect',
+		hooks: {
+			onBrokenMarkdownLinks: 'warn',
+		},
 		mdx1Compat: {
 			admonitions: true,
 			comments: true,
