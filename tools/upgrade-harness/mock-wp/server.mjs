@@ -273,7 +273,14 @@ function send(res, status, body, headers = {}) {
 	res.end(JSON.stringify(body));
 }
 
-const server = http.createServer((req, res) => {
+// Optional delay (ms) on post list requests, to reproduce slow backends where
+// React streams Suspense boundaries after the first flush. Default: no delay.
+const DELAY_MS = Number(process.env.MOCK_WP_DELAY_MS || 0);
+
+const server = http.createServer(async (req, res) => {
+	if (DELAY_MS && req.url.includes('/wp/v2/posts?')) {
+		await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
+	}
 	const url = new URL(req.url, ORIGIN);
 	// Support both pretty permalinks (/wp-json/...) and ?rest_route=...
 	const route = url.pathname.startsWith('/wp-json')
