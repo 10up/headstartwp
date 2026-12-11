@@ -82,7 +82,7 @@ HeadstartWP 1.7 deprecated the built-in Linaria (wyw-in-js) integration, and 2.0
 
 ## Staying on 1.x
 
-Projects that can't move to Next.js 16 or the App Router yet can stay on HeadstartWP 1.x. HeadstartWP 1.x supports both routers. Bug and security fixes for 1.x are published under the `v1` npm dist-tag:
+Projects that can't move to Next.js 16 or the App Router yet can stay on HeadstartWP 1.x. HeadstartWP 1.x supports both routers. Bug and security fixes for 1.x are published under the `lts-v1` npm dist-tag. To install the newest 1.x:
 
 ```bash
 npm install @headstartwp/next@v1

@@ -28,7 +28,7 @@ npm run start
 | HeadstartWP | Next.js | React | Routers | npm dist-tag | Status |
 | --- | --- | --- | --- | --- | --- |
 | 2.x | 16 | 18.2 or later | App Router | `latest` | Long-term support |
-| 1.x | 15 | 18 | App Router and Pages Router | `v1` | Long-term support |
+| 1.x | 15 | 18 | App Router and Pages Router | `lts-v1` | Long-term support |
 
 Both versions are in long-term support, and there is no 3.0 planned. HeadstartWP 2.x supports the App Router only. Pages Router projects stay on 1.x, or move to the App Router to upgrade.
 
