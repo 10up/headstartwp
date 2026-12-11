@@ -45,10 +45,17 @@ export function flatToHierarchical(flat: MenuItemEntity[]): MenuItemEntity[] {
 		}
 	});
 
-	roots.sort((a, b) => a.order - b.order);
-	roots.forEach((root) => {
-		root?.children?.sort((a, b) => a.order - b.order);
-	});
+	// Keep the WordPress menu order at every level. Items are grouped by ID above, so without
+	// this sort, items nested 3 or more levels deep follow their IDs instead (#948).
+	const sortByOrder = (items: MenuItemEntity[]) => {
+		items.sort((a, b) => a.order - b.order);
+		items.forEach((item) => {
+			if (item.children?.length) {
+				sortByOrder(item.children);
+			}
+		});
+	};
+	sortByOrder(roots);
 
 	return roots;
 }
