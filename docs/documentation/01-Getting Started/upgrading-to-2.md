@@ -5,7 +5,11 @@ sidebar_position: 5
 
 # Upgrading to HeadstartWP 2.0
 
-HeadstartWP 2.0 moves to Next.js 16. Next.js 16 builds with Turbopack by default, so HeadstartWP no longer uses webpack to inject its config.
+HeadstartWP 2.0 moves to Next.js 16 and supports the App Router only. Next.js 16 builds with Turbopack by default, so HeadstartWP no longer uses webpack to inject its config.
+
+:::caution Pages Router projects
+HeadstartWP 2.0 removes the Pages Router API. A project that still uses the Pages Router must move to the App Router before it upgrades, or stay on [HeadstartWP 1.x](#staying-on-1x). For the move itself, see the [Next.js App Router migration guide](https://nextjs.org/docs/app/guides/migrating/app-router-migration) and the [App Router data fetching docs](../02-Data%20Fetching/introduction.md).
+:::
 
 Only three packages get a new major version:
 
@@ -19,6 +23,7 @@ Only three packages get a new major version:
 
 ## Requirements
 
+- The App Router
 - Next.js 16 or later
 - React 18.2 or later. The starters use React 19.
 - Node.js 24 or later
@@ -60,17 +65,27 @@ Keep your `config.matcher` as it is. `proxy` always runs on the Node.js runtime.
 
 HeadstartWP 1.7 deprecated the built-in Linaria (wyw-in-js) integration, and 2.0 removes it. Move those styles to another approach, such as CSS Modules, plain CSS or Tailwind.
 
-## 5. Check the rest of your Next.js config
+## 5. Remove Pages Router imports
+
+`@headstartwp/next` no longer has a root export. Every import from `@headstartwp/next` must change:
+
+- App Router code imports from `@headstartwp/next/app`. Replace hooks such as `usePost` and `usePosts` with the server queries `queryPost` and `queryPosts`.
+- Remove `previewHandler` and `revalidateHandler` API routes. Use the App Router route handlers `previewRouteHandler` and `revalidateRouteHandler`.
+- Remove `HeadlessApp` and `Yoast`. Use `HeadstartWPApp`, and build SEO tags in `generateMetadata` with the metadata that queries return. See [SEO & Metadata](../02-Data%20Fetching/seo.md).
+
+`withHeadstartWPConfig` now throws an error when the project has a `pages` directory but no `app` directory. A project with both directories still builds, but HeadstartWP no longer injects its config into `pages` files. Move every route that uses HeadstartWP to `app` first. `AppMiddleware` always uses App Router behavior, so you can remove `{ appRouter: true }`.
+
+## 6. Check the rest of your Next.js config
 
 - Remove the `eslint` option. Next.js 16 removed it, and `next build` no longer runs ESLint. Run your linter as a separate step.
 - `withHeadstartWPConfig` always sets `images.remotePatterns`. The `images.domains` fallback for Next.js 13 and earlier is gone.
 
 ## Staying on 1.x
 
-Projects that can't move to Next.js 16 yet can stay on HeadstartWP 1.x. Bug and security fixes for 1.x are published under the `v1` npm dist-tag:
+Projects that can't move to Next.js 16 or the App Router yet can stay on HeadstartWP 1.x. HeadstartWP 1.x supports both routers. Bug and security fixes for 1.x are published under the `v1` npm dist-tag:
 
 ```bash
 npm install @headstartwp/next@v1
 ```
 
-The 1.x line receives fixes only. New features land in 2.x.
+HeadstartWP 1.x and 2.x are both in long-term support. Fixes go to both lines where they apply.

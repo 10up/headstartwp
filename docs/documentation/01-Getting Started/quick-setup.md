@@ -38,7 +38,7 @@ criterion before you finish and tell me which ones you could not verify.
 
 Other PRDs cover [multisite](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-multisite.md), [Polylang](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-polylang.md),
 [ElasticPress search](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-elasticpress-search.md),
-[universal blocks](https://github.com/10up/headstartwp/blob/trunk/prds/universal-blocks.md), and legacy Pages Router setups.
+[universal blocks](https://github.com/10up/headstartwp/blob/trunk/prds/universal-blocks.md), and Pages Router setups on HeadstartWP 1.x.
 
 If you'd rather wire things up by hand, see [Setting up manually](/learn/getting-started/setting-up-manually).
 

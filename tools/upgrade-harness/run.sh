@@ -34,6 +34,12 @@ if [ -z "${CANDIDATE_STARTER_REF+x}" ] && [ -f "$HERE/candidate-starters.ref" ];
 	CANDIDATE_STARTER_REF="$(tr -d '[:space:]' <"$HERE/candidate-starters.ref")"
 fi
 CANDIDATE_STARTER_REF="${CANDIDATE_STARTER_REF:-}"
+# Starters to compare. projects.txt narrows the list when a release drops one, as 2.0 drops the
+# Pages Router (wp-nextjs). Set PROJECTS to override it for one run.
+if [ -z "${PROJECTS:-}" ] && [ -f "$HERE/projects.txt" ]; then
+	PROJECTS="$(grep -v '^#' "$HERE/projects.txt" | tr '\n' ' ')"
+fi
+PROJECTS="${PROJECTS:-wp-nextjs wp-nextjs-app}"
 MOCK_PORT="${MOCK_PORT:-8899}"
 MOCK="http://127.0.0.1:$MOCK_PORT"
 HSWP_PACKAGES=(@headstartwp/core @headstartwp/next @10up/next-redis-cache-provider)
@@ -180,7 +186,9 @@ EOF
 	stop_site
 }
 
-for project in wp-nextjs wp-nextjs-app; do
+echo "starters compared: $PROJECTS" >>"$RESULTS/meta.txt"
+
+for project in $PROJECTS; do
 	run_variant "$project" baseline 3101
 	run_variant "$project" candidate 3102
 done

@@ -51,8 +51,9 @@ If you're working inside a clone of this repo, point the agent at the local `prd
 | [pages-router-multisite-i18n.md](./pages-router-multisite-i18n.md) | Pages | Legacy Pages Router multisite + Next.js i18n (locale per site) | `projects/wp-multisite-i18n-nextjs` |
 | [vite-react-spa.md](./vite-react-spa.md) | none | Using `@headstartwp/core` outside Next.js (Vite + React SPA, ESM consumer) | `test-projects/vite-react` |
 
-**New projects should use the App Router PRDs.** The Pages Router PRDs are kept so that teams
-maintaining (or migrating off) Pages Router sites still have a reference.
+**New projects should use the App Router PRDs.** HeadstartWP 2.x supports the App Router only, so
+the Pages Router PRDs need HeadstartWP 1.x (`@headstartwp/next@v1`, Next.js 15). They are kept so
+that teams maintaining (or migrating off) Pages Router sites still have a reference.
 
 ## Legacy source code
 

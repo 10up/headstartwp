@@ -90,6 +90,9 @@ For these releases, `candidate-starters.ref` names a commit whose starters were 
 upgrade guide. The candidate run then installs those starters fresh with the candidate packages, and
 compares their pages with the baseline. You can also set `CANDIDATE_STARTER_REF` for one run.
 
+`projects.txt` lists the starters to compare. HeadstartWP 2.0 removes the Pages Router, so it lists the
+App Router starter (`wp-nextjs-app`) only. Set `PROJECTS` to override it for one run.
+
 For 2.0, the file points at the last 2.0 branch commit that had the Next.js 16 starters. After 2.0 is
 published to `latest`, set `STARTER_REF` in `run.sh` to that same commit, and delete
 `candidate-starters.ref`.

@@ -4,14 +4,15 @@
 '@headstartwp/block-primitives': major
 ---
 
-Upgrade to Next.js 16 and drop webpack in favour of Turbopack.
+Upgrade to Next.js 16, drop webpack in favour of Turbopack, and remove Pages Router support.
 
 `@headstartwp/next` now requires Next.js >= 16 and React >= 18.2 (Next.js 16's own floor), and
-`@headstartwp/block-primitives` requires React >= 18.2. React 18 remains supported, so the Pages
-Router continues to work.
+`@headstartwp/block-primitives` requires React >= 18.2. HeadstartWP 2.x supports the App Router
+only.
 
-The 1.x line stays available for projects that can't move yet: `@headstartwp/next@1.x` supports
-Next.js 15 and receives bug and security fixes, published under the `v1` npm dist-tag.
+The 1.x line stays available for projects that can't move yet, including Pages Router projects:
+`@headstartwp/next@1.x` supports Next.js 15 and both routers, and receives bug and security fixes,
+published under the `v1` npm dist-tag.
 
 **Breaking changes**
 
@@ -26,6 +27,17 @@ Next.js 15 and receives bug and security fixes, published under the `v1` npm dis
   `proxy.ts` and rename the exported `middleware` function to `proxy`. Note that `proxy` always
   runs on the Node.js runtime.
 - The `eslint` option was removed from the Next.js config; `next build` no longer lints.
+- The Pages Router API has been removed. `@headstartwp/next` no longer has a root export, so
+  `import … from '@headstartwp/next'` fails; import from `@headstartwp/next/app` instead. Removed:
+  the data hooks (`usePost`, `usePosts`, `useAppSettings`, `useMenu`, `useSearch`, `useSeo`,
+  `useTerms`, …), `fetchHookData`, `addHookData`, `handleError` and the other
+  `getStaticProps`/`getServerSideProps` helpers, the `previewHandler` and `revalidateHandler` API
+  route handlers, and the `HeadlessApp`, `Yoast` and Pages Router `LinkBlock` components.
+- `withHeadstartWPConfig` throws when the project has a `pages` directory and no `app` directory.
+  It no longer injects the config into `_app` or `pages/api` files, no longer adds `/_sites/:site`
+  multisite rewrites, and no longer adds per-locale rewrites from the Next.js `i18n` config.
+- `AppMiddleware` always uses the App Router behavior. The `appRouter` option is deprecated and
+  has no effect; passing `appRouter: false` logs a warning.
 
 **Fixes**
 

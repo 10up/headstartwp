@@ -27,12 +27,12 @@ npm run start
 
 | HeadstartWP | Next.js | React | Routers | npm dist-tag | Status |
 | --- | --- | --- | --- | --- | --- |
-| 2.x | 16 | 18.2 or later | App Router and Pages Router | `latest` | Active |
-| 1.x | 15 | 18 | App Router and Pages Router | `v1` | Bug and security fixes only |
+| 2.x | 16 | 18.2 or later | App Router | `latest` | Long-term support |
+| 1.x | 15 | 18 | App Router and Pages Router | `v1` | Long-term support |
 
-Both versions support the Pages Router. For new projects, we recommend the App Router.
+Both versions are in long-term support, and there is no 3.0 planned. HeadstartWP 2.x supports the App Router only. Pages Router projects stay on 1.x, or move to the App Router to upgrade.
 
-To move a project from 1.x to 2.x, follow [Upgrading to HeadstartWP 2.0](https://headstartwp.fueled.com/docs/learn/getting-started/upgrading-to-2/). If a project can't move to Next.js 16 yet, keep it on 1.x:
+To move a project from 1.x to 2.x, follow [Upgrading to HeadstartWP 2.0](https://headstartwp.fueled.com/docs/learn/getting-started/upgrading-to-2/). If a project can't move to Next.js 16 or the App Router yet, keep it on 1.x:
 
 ```bash
 npm install @headstartwp/next@v1
