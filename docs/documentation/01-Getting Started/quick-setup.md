@@ -13,7 +13,7 @@ If you're new to Next.js App Router, we recommend reviewing [Next.js App Router 
 - Node.js 24 or later
 - npm 11 or later
 - WordPress with the [HeadstartWP plugin](/learn/getting-started/installing-wordpress-plugin) installed
-- Next.js 15 and React 18 (HeadstartWP 1.x)
+- Next.js 16 and React 18.2 or later (HeadstartWP 2.x). Projects on Next.js 15 can stay on HeadstartWP 1.x
 
 ## Installation
 
@@ -38,7 +38,7 @@ criterion before you finish and tell me which ones you could not verify.
 
 Other PRDs cover [multisite](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-multisite.md), [Polylang](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-polylang.md),
 [ElasticPress search](https://github.com/10up/headstartwp/blob/trunk/prds/app-router-elasticpress-search.md),
-[universal blocks](https://github.com/10up/headstartwp/blob/trunk/prds/universal-blocks.md), and legacy Pages Router setups.
+[universal blocks](https://github.com/10up/headstartwp/blob/trunk/prds/universal-blocks.md), and Pages Router setups on HeadstartWP 1.x.
 
 If you'd rather wire things up by hand, see [Setting up manually](/learn/getting-started/setting-up-manually).
 
@@ -61,7 +61,7 @@ src/
 │   └── api/                    # preview + revalidate route handlers
 ├── components/
 │   └── Blocks.tsx              # Gutenberg blocks renderer
-└── middleware.ts
+└── proxy.ts
 ```
 
 ### Environment Variables

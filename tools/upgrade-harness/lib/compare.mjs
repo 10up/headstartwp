@@ -112,6 +112,13 @@ for (const project of readdirSync(results).filter((d) => existsSync(`${results}/
 			);
 		}
 		out.push('');
+		const missing = (sizes) => Object.keys(sizes).length === 0;
+		if (missing(rb) !== missing(rc)) {
+			out.push(
+				`The ${missing(rc) ? 'candidate' : 'baseline'} build printed no route sizes. Next.js 16 no longer prints them, so this check cannot compare bundle sizes for that build. Use \`next experimental-analyze\` to inspect them.`,
+				'',
+			);
+		}
 	}
 
 	const pb = json(`${b}/pages.json`);

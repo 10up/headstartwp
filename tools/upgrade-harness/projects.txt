@@ -1,0 +1,3 @@
+# Starters the harness compares, one per line.
+# HeadstartWP 2.x supports the App Router only, so the Pages Router starter (wp-nextjs) is not compared.
+wp-nextjs-app

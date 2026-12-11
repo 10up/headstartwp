@@ -9,7 +9,7 @@ import { cookies, draftMode } from 'next/headers';
 import { handleFetchError } from '../handleFetchError';
 import { prepareQuery } from './prepareQuery';
 import { NextQueryProps } from './types';
-import { PreviewData } from '../../../handlers';
+import { PreviewData } from '../../../handlers/types';
 import { COOKIE_NAME } from '../../handlers/previewRouteHandler';
 import { prepareSEOMetadata } from '../seo';
 

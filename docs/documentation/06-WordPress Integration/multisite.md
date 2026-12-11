@@ -94,11 +94,11 @@ As an example, the first site config in the example above would need the followi
 ![Plugin settings Multisite Locale](../../static/img/documentation/wordpress-integration/multisite-locale.png)
 
 
-### Middleware
+### Proxy
 
-Make sure you have the framework's middleware setup at `src/middleware.ts` (or `src/middleware.js`).
+Make sure you have the framework's proxy set up at `src/proxy.ts` (or `src/proxy.js`).
 
-```typescript
+```typescript title="src/proxy.ts"
 import { AppMiddleware } from '@headstartwp/next/middlewares';
 import { NextRequest } from 'next/server';
 
@@ -115,10 +115,14 @@ export const config = {
 	],
 };
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
 	return AppMiddleware(req, { appRouter: true });
 }
 ```
+
+:::note
+Next.js 16 renamed the `middleware` file convention to `proxy`. On HeadstartWP 1.x with Next.js 15, name the file `src/middleware.ts` and the function `middleware`.
+:::
 
 ### Folder structure
 
@@ -149,10 +153,10 @@ src/
 │     └─ (single)/
 │        └─ [...path]/
 │           └─ page.tsx    # Posts and pages
-└─ middleware.ts           # Middleware
+└─ proxy.ts                # Proxy (AppMiddleware)
 ```
 
-With this setup, the framework's middleware will rewrite all requests to `[site]/route`. All of the data-fetching hooks will fetch data to the appropriate WordPress instance.
+With this setup, the framework's proxy will rewrite all requests to `[site]/route`. All of the data-fetching hooks will fetch data to the appropriate WordPress instance.
 
 This allows you to power all of your sites with the same codebase. This is very useful if you're building sites that support internationalization or if the only thing that changes across sites is the content.
 
