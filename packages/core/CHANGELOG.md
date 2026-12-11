@@ -1,5 +1,11 @@
 # @headstartwp/core
 
+## 1.7.1-next.0
+
+### Patch Changes
+
+- 4d9c135: Fix menu items nested three or more levels deep not following the order set in WordPress (#948). `flatToHierarchical` now sorts every level by menu order, not just the first two.
+
 ## 1.7.0
 
 ### Minor Changes
