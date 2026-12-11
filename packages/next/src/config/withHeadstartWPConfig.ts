@@ -35,9 +35,7 @@ function resolveInjectConfigLoader(): string {
  * These are the framework entrypoints where the config must be available before user code runs.
  */
 const INJECT_CONFIG_PATHS = [
-	/(^|\/)_app\.(tsx|ts|jsx|js|mjs)$/,
 	/(^|\/)(proxy|middleware)\.(ts|js|mjs)$/,
-	/(^|\/)pages\/api\/.*\.(ts|js|mjs)$/,
 	/(^|\/)app\/.*layout\.(tsx|ts|jsx|js|mjs)$/,
 	/(^|\/)app\/.*\/route\.(ts|js|mjs)$/,
 ];
@@ -65,6 +63,14 @@ export function withHeadstartWPConfig(
 	const cwd = process.cwd();
 	const isUsingAppRouter =
 		fs.existsSync(path.join(cwd, 'src', 'app')) || fs.existsSync(path.join(cwd, 'app'));
+	const isUsingPagesRouter =
+		fs.existsSync(path.join(cwd, 'src', 'pages')) || fs.existsSync(path.join(cwd, 'pages'));
+
+	if (isUsingPagesRouter && !isUsingAppRouter) {
+		throw new ConfigError(
+			'HeadstartWP 2.x supports the App Router only, and this project has a `pages` directory but no `app` directory. Move the project to the App Router, or keep it on HeadstartWP 1.x (`npm install @headstartwp/next@v1`).',
+		);
+	}
 
 	const headlessConfigPath = path.resolve(cwd, 'headless.config.js');
 	const headstartWpConfigPath = path.resolve(cwd, 'headstartwp.config.js');
@@ -150,23 +156,11 @@ export function withHeadstartWPConfig(
 			const rewrites =
 				typeof nextConfig.rewrites === 'function' ? await nextConfig.rewrites() : [];
 
-			// Check if i18n is configured for pages router
-			const hasI18n =
-				!isUsingAppRouter &&
-				nextConfig.i18n !== undefined &&
-				nextConfig.i18n !== null &&
-				Array.isArray(nextConfig.i18n.locales) &&
-				nextConfig.i18n.locales.length > 0;
-			const locales = hasI18n && nextConfig.i18n ? nextConfig.i18n.locales : [];
-
 			sites.forEach((rawSite) => {
 				const site = getSite(rawSite);
 				const wpUrl = site.sourceUrl;
 
-				let prefix = isMultisite ? '/_sites/:site' : '';
-				if (isUsingAppRouter) {
-					prefix = isMultisite ? '/:site' : '';
-				}
+				const prefix = isMultisite ? '/:site' : '';
 
 				const shouldRewriteYoastSEOUrls =
 					site.integrations?.yoastSEO?.enable === true ? 1 : 0;
@@ -188,24 +182,6 @@ export function withHeadstartWPConfig(
 					has: [{ type: 'header' as const, key: 'host', value: siteHost }],
 				};
 
-				// Helper function to create rewrite sources with locale support
-				// Returns an array of sources to handle both localized and non-localized paths
-				const createRewriteSources = (path: string): string[] => {
-					if (hasI18n && locales.length > 0) {
-						// For pages router with i18n, create rewrites for each locale plus default
-						const sources: string[] = [];
-						// Add rewrite without locale (for default locale or when locale is stripped)
-						sources.push(`${prefix}${path}`);
-						// Add rewrites for each locale
-						locales.forEach((locale) => {
-							sources.push(`${prefix}/${locale}${path}`);
-						});
-						return sources;
-					}
-					return [`${prefix}${path}`];
-				};
-
-				// Build rewrites array - create multiple rewrites for each path when i18n is enabled
 				const defaultRewrites: Array<{
 					source: string;
 					destination: string;
@@ -238,45 +214,22 @@ export function withHeadstartWPConfig(
 					},
 				];
 
-				// Create rewrites for each path (with locale variants if i18n is enabled)
 				rewritePaths.forEach(({ path, destination }) => {
-					const sources = createRewriteSources(path);
-					sources.forEach((source) => {
-						defaultRewrites.push({
-							source,
-							destination,
-							...hasHostCheck,
-						});
+					defaultRewrites.push({
+						source: `${prefix}${path}`,
+						destination,
+						...hasHostCheck,
 					});
 				});
 
 				// Handle sitemap stylesheet separately (it doesn't use prefix)
 				const sitemapXslPath = '/:path(.*main-sitemap\\.xsl)';
-				if (hasI18n && locales.length > 0) {
-					// Add rewrite without locale
-					defaultRewrites.push({
-						// eslint-disable-next-line
-						source: sitemapXslPath,
-						destination: `${wpUrl}/:path`,
-						...hasHostCheck,
-					});
-					// Add rewrites for each locale
-					locales.forEach((locale) => {
-						defaultRewrites.push({
-							// eslint-disable-next-line
-							source: `/${locale}${sitemapXslPath}`,
-							destination: `${wpUrl}/:path`,
-							...hasHostCheck,
-						});
-					});
-				} else {
-					defaultRewrites.push({
-						// eslint-disable-next-line
-						source: sitemapXslPath,
-						destination: `${wpUrl}/:path`,
-						...hasHostCheck,
-					});
-				}
+				defaultRewrites.push({
+					// eslint-disable-next-line
+					source: sitemapXslPath,
+					destination: `${wpUrl}/:path`,
+					...hasHostCheck,
+				});
 				if (Array.isArray(rewrites)) {
 					rewrites.push(...defaultRewrites);
 				} else {
@@ -330,15 +283,6 @@ export function withHeadstartWPConfig(
 				],
 			},
 		} as NextConfig['turbopack'];
-	}
-
-	// if i18n is sets
-	// but we are on pages router
-	// error it out!
-	if ((headlessConfig.i18n?.locales?.length ?? 0) > 0 && !isUsingAppRouter) {
-		throw new ConfigError(
-			'The `i18n` option is not supported in the pages router. In the Pages router you must set the locales in the next config',
-		);
 	}
 
 	return config;
