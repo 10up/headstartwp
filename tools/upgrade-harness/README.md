@@ -10,6 +10,9 @@ then upgrades only the HeadstartWP packages and compares the two runs:
 | `wp-nextjs`     | Pages Router | `getStaticProps` / `getServerSideProps`, Linaria, middleware, preview and revalidate API routes |
 | `wp-nextjs-app` | App Router   | Server Components, `queryPost`/`queryPosts`, streaming, `generateMetadata`, JSON-LD             |
 
+HeadstartWP 2.x supports the App Router only, so on `develop` and `trunk` the harness compares `wp-nextjs-app`
+(see `projects.txt`). The copy on `release/1.x` still compares both starters.
+
 For each starter and each version, it runs:
 
 1. `npm install`. The candidate reuses the baseline lockfile, so only the HeadstartWP packages change.
@@ -77,8 +80,8 @@ You can point the starters at a real WordPress site instead. Change `MOCK` in `r
   Links and images are counted outside `<script>` blocks.
 - `MOCK_WP_DELAY_MS=1500` delays the mock's post list responses, to reproduce slow backends and streaming
   locally.
-- The starters come from commit `f67617f`, the last commit that had them, as they shipped with core 1.6.1 and
-  next 1.5.2. Set `STARTER_REF` to a full commit SHA to use another version.
+- The starters come from commit `3865317`, the last 2.0 branch commit that had them, upgraded for Next.js 16.
+  Set `STARTER_REF` to a full commit SHA to use another version. The 1.x starters are at `f67617f`.
 
 ## Major releases
 
@@ -93,6 +96,6 @@ compares their pages with the baseline. You can also set `CANDIDATE_STARTER_REF`
 `projects.txt` lists the starters to compare. HeadstartWP 2.0 removes the Pages Router, so it lists the
 App Router starter (`wp-nextjs-app`) only. Set `PROJECTS` to override it for one run.
 
-For 2.0, the file points at the last 2.0 branch commit that had the Next.js 16 starters. After 2.0 is
-published to `latest`, set `STARTER_REF` in `run.sh` to that same commit, and delete
-`candidate-starters.ref`.
+HeadstartWP 2.0 used this, with the Next.js 16 starters from commit `3865317`. Since 2.0 shipped, those
+starters are the baseline (`STARTER_REF` in `run.sh`), and there is no `candidate-starters.ref`. Add one
+only if a future release needs changes in the project itself.
