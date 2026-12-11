@@ -68,7 +68,7 @@ Both major versions are in long-term support. There is no plan for a 3.0.
 | Line | Next.js | Routers | Branch | npm dist-tag |
 | --- | --- | --- | --- | --- |
 | 2.x | 16 | App Router only | `develop` → `trunk` | `next`, then `latest` |
-| 1.x | 15 | App Router and Pages Router | `release/1.x` | `v1` |
+| 1.x | 15 | App Router and Pages Router | `release/1.x` | `lts-v1` |
 
 Where a change lands depends on the package:
 
@@ -87,7 +87,9 @@ Where a change lands depends on the package:
 - To bring a fix to 1.x, open a PR into `release/1.x` with the change and its own changeset. Cherry-pick
   the commit when the code is the same on both branches. After it merges, the 1.x workflow
   (`.github/workflows/release-v1.yml`) opens a "chore: version packages (1.x)" PR. Merging that PR
-  publishes the 1.x versions under the `v1` dist-tag.
+  publishes the 1.x versions under the `lts-v1` dist-tag. npm rejects `v1` as a tag name because it is
+  also a version range. Projects install the newest 1.x with `@headstartwp/next@v1`, which npm reads as a
+  range.
 
 ## One-time setup (maintainers)
 
