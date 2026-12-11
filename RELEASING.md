@@ -61,6 +61,34 @@ After a stable release, the `next` dist-tag still points to the last prerelease.
 Hotfixes can go straight to `trunk` with a changeset. Because `trunk` is not in prerelease mode, the
 workflow opens a `Release` PR for them. Merge it to publish, then merge the back-merge PR.
 
+## 3. Maintaining 1.x and 2.x
+
+Both major versions are in long-term support. There is no plan for a 3.0.
+
+| Line | Next.js | Routers | Branch | npm dist-tag |
+| --- | --- | --- | --- | --- |
+| 2.x | 16 | App Router only | `develop` → `trunk` | `next`, then `latest` |
+| 1.x | 15 | App Router and Pages Router | `release/1.x` | `v1` |
+
+Where a change lands depends on the package:
+
+| Package | Land the change on | Released from |
+| --- | --- | --- |
+| `@headstartwp/core`, `@headstartwp/epio-search`, the WordPress plugin | `develop` only | `trunk`, as `latest` |
+| `@headstartwp/next`, `@headstartwp/block-primitives`, `@10up/next-redis-cache-provider` | `develop` for 2.x, and `release/1.x` too when 1.x has the same problem | `trunk` for 2.x, `release/1.x` for 1.x |
+| A Pages Router-only fix | `release/1.x` only | `release/1.x` |
+
+- `core`, `epio-search` and the plugin have one version line that both majors use. A 1.x project gets a
+  fix by updating `@headstartwp/core`. Never release these packages from `release/1.x`: their version
+  numbers would clash with `trunk`.
+- `@headstartwp/next` 1.x still uses the React hooks in `@headstartwp/core/react` for the Pages Router.
+  A change to those hooks must keep working for 1.x. Before you release one, run the `next` tests on
+  `release/1.x` against the new `core`.
+- To bring a fix to 1.x, open a PR into `release/1.x` with the change and its own changeset. Cherry-pick
+  the commit when the code is the same on both branches. After it merges, the 1.x workflow
+  (`.github/workflows/release-v1.yml`) opens a "chore: version packages (1.x)" PR. Merging that PR
+  publishes the 1.x versions under the `v1` dist-tag.
+
 ## One-time setup (maintainers)
 
 ### npm trusted publishing
