@@ -52,9 +52,11 @@ jobs:
       - name: Create Release Pull Request or Publish to npm
         uses: changesets/action@v1
         with:
-          # --tag v1 keeps `latest` pointing at 2.x. Without it, the first 1.x
-          # patch published after 2.0.0 would move `latest` back to 1.x.
-          publish: npm run publish -- --tag v1
+          # --tag lts-v1 keeps `latest` pointing at 2.x. Without it, the first 1.x
+          # patch published after 2.0.0 would move `latest` back to 1.x. npm
+          # rejects `v1` as a tag name because it is also a version range.
+          # Projects install the newest 1.x with `@headstartwp/next@v1` (a range).
+          publish: npm run publish -- --tag lts-v1
           version: npm run version
           commit: 'chore: version packages (1.x)'
           title: 'chore: version packages (1.x)'
