@@ -8,7 +8,7 @@ import {
 import type { NextRequest } from 'next/server';
 import { cookies, draftMode } from 'next/headers';
 import { redirect } from 'next/navigation';
-import type { PreviewData } from '../../handlers';
+import type { PreviewData } from '../../handlers/types';
 import { getHostAndConfigFromRequest } from './utils';
 
 export const COOKIE_NAME = 'headstartwp_preview';

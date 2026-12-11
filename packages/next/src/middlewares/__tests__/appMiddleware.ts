@@ -69,48 +69,9 @@ describe('appMiddleware', () => {
 
 		res = await AppMiddleware(req);
 
-		expect(res.headers.get('x-middleware-rewrite')).toBe(
-			'http://test2.com/_sites/test2.com/post-name',
-		);
+		// App Router rewrite, without passing the deprecated `appRouter` option
+		expect(res.headers.get('x-middleware-rewrite')).toBe('http://test2.com/test2.com/post-name');
 		expect(res.headers.get('x-headstartwp-site')).toBe('test2.com');
-		expect(res.headers.get('x-headstartwp-current-url')).toBe('/post-name');
-	});
-
-	it('supports multisite with locale', async () => {
-		setHeadstartWPConfig({
-			sites: [
-				{
-					sourceUrl: 'http://testwp.com',
-					hostUrl: 'http://test.com',
-					locale: 'en',
-				},
-				{
-					locale: 'es',
-					sourceUrl: 'http://testwp.com/es',
-					hostUrl: 'http://test.com',
-				},
-			],
-		});
-
-		const req = new NextRequest('http://test2.com/post-name', {
-			method: 'GET',
-			nextConfig: {
-				i18n: {
-					locales: ['en', 'es'],
-					defaultLocale: 'en',
-				},
-			},
-		});
-
-		req.headers.set('host', 'test.com');
-
-		const res = await AppMiddleware(req);
-
-		expect(res.headers.get('x-middleware-rewrite')).toBe(
-			'http://test2.com/_sites/test.com/post-name',
-		);
-		expect(res.headers.get('x-headstartwp-site')).toBe('test.com');
-		expect(res.headers.get('x-headstartwp-locale')).toBe('en');
 		expect(res.headers.get('x-headstartwp-current-url')).toBe('/post-name');
 	});
 
@@ -133,37 +94,6 @@ describe('appMiddleware', () => {
 		});
 
 		req.headers.set('host', 'test4.com');
-
-		await expect(() => AppMiddleware(req)).rejects.toThrow('Site not found.');
-	});
-
-	it('throws site not found if can not find site based on host and locale', async () => {
-		setHeadstartWPConfig({
-			sites: [
-				{
-					sourceUrl: 'http://testwp.com',
-					hostUrl: 'http://test.com',
-					locale: 'en',
-				},
-				{
-					locale: 'es',
-					sourceUrl: 'http://testwp.com/es',
-					hostUrl: 'http://test.com',
-				},
-			],
-		});
-
-		const req = new NextRequest('http://test2.com/post-name', {
-			method: 'GET',
-			nextConfig: {
-				i18n: {
-					locales: ['zh', 'pt-br'],
-					defaultLocale: 'pt-br',
-				},
-			},
-		});
-
-		req.headers.set('host', 'test.com');
 
 		await expect(() => AppMiddleware(req)).rejects.toThrow('Site not found.');
 	});
@@ -305,7 +235,7 @@ describe('appMiddleware', () => {
 		expect(res.headers.get('x-headstartwp-locale')).toBe('pt');
 	});
 
-	it('[multisite] supports query strings in App and Pages router', async () => {
+	it('[multisite] supports query strings', async () => {
 		setHeadstartWPConfig({
 			sites: [
 				{
@@ -334,19 +264,6 @@ describe('appMiddleware', () => {
 
 		expect(res.headers.get('x-middleware-rewrite')).toBe(
 			'http://test2.com/test2.com/post-name?s=search-slug',
-		);
-
-		// Pages Router
-		req = new NextRequest('http://test2.com/post-name?s=search-slug', {
-			method: 'GET',
-		});
-
-		req.headers.set('host', 'test2.com');
-
-		res = await AppMiddleware(req, { appRouter: false });
-
-		expect(res.headers.get('x-middleware-rewrite')).toBe(
-			'http://test2.com/_sites/test2.com/post-name?s=search-slug',
 		);
 	});
 

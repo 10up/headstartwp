@@ -92,12 +92,12 @@ const config = {
 				sidebarCollapsed: false,
 				versions: {
 					current: {
-						label: 'App Router (1.5+)',
+						label: 'App Router (2.x)',
 						path: '/',
 						banner: 'none',
 					},
 					'pages-router': {
-						label: 'Pages Router',
+						label: 'Pages Router (1.x)',
 						path: 'pages-router',
 					},
 				},

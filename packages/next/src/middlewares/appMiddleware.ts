@@ -85,13 +85,23 @@ export function getAppRouterLocale(request: NextRequest): [string, string] | und
 }
 
 type AppMiddlewareOptions = {
-	appRouter: boolean;
+	/**
+	 * @deprecated HeadstartWP 2.0 supports the App Router only, so this option has no effect.
+	 */
+	appRouter?: boolean;
 };
 
-export async function AppMiddleware(
-	req: NextRequest,
-	options: AppMiddlewareOptions = { appRouter: false },
-) {
+let warnedAboutPagesRouter = false;
+
+export async function AppMiddleware(req: NextRequest, options: AppMiddlewareOptions = {}) {
+	if (options.appRouter === false && !warnedAboutPagesRouter) {
+		warnedAboutPagesRouter = true;
+		// eslint-disable-next-line no-console
+		console.warn(
+			'[HeadstartWP] `AppMiddleware(req, { appRouter: false })` is not supported in HeadstartWP 2.x, which supports the App Router only. The option is ignored.',
+		);
+	}
+
 	let response = NextResponse.next();
 	const { pathname, searchParams } = req.nextUrl;
 
@@ -102,17 +112,13 @@ export async function AppMiddleware(
 	const isPotentiallyMultisite = hasMultisiteConfig();
 	const hasPolylangIntegration = isPolylangIntegrationEnabled();
 
-	if (hasPolylangIntegration && isPotentiallyMultisite && options.appRouter) {
+	if (hasPolylangIntegration && isPotentiallyMultisite) {
 		// potentially conflicting set up
 		// will figure out later if we need to support this
 		throw new Error('Polylang and multisite are not supported together');
 	}
 
-	const [defaultAppRouterLocale, appRouterLocale] = options.appRouter
-		? getAppRouterLocale(req) ?? []
-		: [];
-
-	const locale = options.appRouter && appRouterLocale ? appRouterLocale : req.nextUrl.locale;
+	const [defaultAppRouterLocale, locale] = getAppRouterLocale(req) ?? [];
 	const firstPathSlice = pathname.split('/')[1];
 	const hostname = req.headers.get('host') || '';
 
@@ -151,7 +157,7 @@ export async function AppMiddleware(
 
 	let shouldRedirect = false;
 
-	if (locale && options.appRouter) {
+	if (locale) {
 		const { supportedLocales } = getAppRouterSupportedLocales();
 
 		const pathnameIsMissingLocale = supportedLocales.every(
@@ -197,14 +203,11 @@ export async function AppMiddleware(
 
 	if (isMultisiteRequest && !shouldRedirect) {
 		const hostNameOrSlug = site.slug || hostname;
-		const pagesRouterRewrite = `/_sites/${hostNameOrSlug}${pathname}${queryString}`;
-		const appRouterRewrite = locale
+		const rewrite = locale
 			? `/${locale}/${hostNameOrSlug}${pathname.replace(`/${locale}`, '')}${queryString}`
 			: `/${hostNameOrSlug}${pathname}${queryString}`;
 
-		response = NextResponse.rewrite(
-			new URL(options.appRouter ? appRouterRewrite : pagesRouterRewrite, req.nextUrl),
-		);
+		response = NextResponse.rewrite(new URL(rewrite, req.nextUrl));
 
 		response.headers.set('x-headstartwp-site', hostNameOrSlug);
 	}

@@ -113,11 +113,11 @@ export default RootLayout;
 
 ```
 
-### Middleware Setup
+### Proxy Setup
 
-Create a middleware file to handle HeadstartWP routing:
+Create a proxy file to handle HeadstartWP routing:
 
-```ts title="src/middleware.ts"
+```ts title="src/proxy.ts"
 import { AppMiddleware } from '@headstartwp/next/middlewares';
 import { NextRequest } from 'next/server';
 
@@ -134,10 +134,14 @@ export const config = {
 	],
 };
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
 	return AppMiddleware(req, { appRouter: true });
 }
 ```
+
+:::note
+Next.js 16 renamed the `middleware` file convention to `proxy`. On HeadstartWP 1.x with Next.js 15, name the file `src/middleware.ts` and the function `middleware`.
+:::
 
 ### Setting up the preview endpoint
 

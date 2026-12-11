@@ -53,11 +53,11 @@ const nextConfig = {
 module.exports = withHeadstartWPConfig(nextConfig);
 ```
 
-### Middleware Setup
+### Proxy Setup
 
-Create a middleware that uses HeadstartWP's `AppMiddleware` with App Router support:
+Create a proxy that uses HeadstartWP's `AppMiddleware` with App Router support:
 
-```typescript title="src/middleware.ts"
+```typescript title="src/proxy.ts"
 import { AppMiddleware } from '@headstartwp/next/middlewares';
 import { NextRequest } from 'next/server';
 
@@ -74,10 +74,14 @@ export const config = {
 	],
 };
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
 	return AppMiddleware(req, { appRouter: true });
 }
 ```
+
+:::note
+Next.js 16 renamed the `middleware` file convention to `proxy`. On HeadstartWP 1.x with Next.js 15, name the file `src/middleware.ts` and the function `middleware`.
+:::
 
 :::info
 You need to make sure that the locales set in Polylang matches the locales set in HeadstartWP's `i18n.locales` config.
@@ -129,7 +133,7 @@ Enabling this integration will automatically add the `lang` attribute to all RES
 ### Language Detection
 
 1. **Route Parameter**: The locale is extracted from the `[lang]` dynamic segment in the URL
-2. **Middleware**: HeadstartWP's middleware handles locale detection and routing
+2. **Proxy**: HeadstartWP's `AppMiddleware`, called from `src/proxy.ts`, handles locale detection and routing
 3. **API Calls**: All data fetching functions automatically include the current locale in WordPress API requests
 4. **Fallback**: If no locale is specified, the `defaultLocale` from the configuration is used
 

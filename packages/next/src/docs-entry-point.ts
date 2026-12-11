@@ -1,11 +1,16 @@
 /**
- * The **default** export of the `@headstartwp/next` package.
+ * ## @headstartwp/next/app
+ *
+ * The App Router API of the `@headstartwp/next` package. Since 2.0, the package has no root
+ * export: the Pages Router API was removed.
+ *
+ * ### Usage
  *
  * ```tsx
- * import { usePosts } from '@headstartwp/next';
+ * import { queryPost } from '@headstartwp/next/app';
  * ```
  */
-export * from './index';
+export * from './rsc';
 
 /**
  * ## @headstartwp/next/middlewares
