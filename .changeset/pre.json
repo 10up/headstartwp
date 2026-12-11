@@ -1,0 +1,16 @@
+{
+  "mode": "pre",
+  "tag": "next",
+  "initialVersions": {
+    "@headstartwp/block-primitives": "1.0.0",
+    "@headstartwp/core": "1.7.0",
+    "@headstartwp/epio-search": "1.0.1",
+    "@headstartwp/next": "1.6.0",
+    "@10up/next-redis-cache-provider": "2.0.1",
+    "@headstartwp/headstartwp": "1.4.0"
+  },
+  "changesets": [
+    "menu-order-nested-levels",
+    "nextjs-16-turbopack"
+  ]
+}
