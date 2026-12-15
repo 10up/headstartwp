@@ -32,7 +32,7 @@ npm run start
 
 Both versions are in long-term support, and there is no 3.0 planned. HeadstartWP 2.x supports the App Router only. Pages Router projects stay on 1.x, or move to the App Router to upgrade.
 
-To move a project from 1.x to 2.x, follow [Upgrading to HeadstartWP 2.0](https://headstartwp.fueled.com/docs/learn/getting-started/upgrading-to-2/). If a project can't move to Next.js 16 or the App Router yet, keep it on 1.x:
+To move a project from 1.x to 2.x, follow [Upgrading to HeadstartWP 2.0](https://headstartwp.fueled.com/docs/learn/getting-started/upgrading-to-2/). A Pages Router project moves to the App Router first, with [Migrating from the Pages Router](https://headstartwp.fueled.com/docs/learn/getting-started/migrating-from-pages-router/). If a project can't move to Next.js 16 or the App Router yet, keep it on 1.x:
 
 ```bash
 npm install @headstartwp/next@v1

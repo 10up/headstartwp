@@ -4,15 +4,24 @@
 
 [![Support Level](https://img.shields.io/badge/support-active-green.svg)](#support-level) [![Next Package MIT License](https://img.shields.io/badge/next%20package-MIT-green)](https://github.com/10up/headstartwp/blob/develop/packages/next/LICENSE.md)
 
-In addition to the default export, this package also exports:
-- `@headstartwp/next/config`: For using with `next.config.js` or `next.config.mjs`
-- `@headstartwp/next/middlewares`: Contains next.js middlewares. Exported separately as the next.js middleware runtime is limited and can only run a subset of APIs.
+This package has three exports:
+- `@headstartwp/next/app`: App Router data fetching (`queryPost`, `queryPosts` and others), the preview and revalidate route handlers, and components such as `HeadstartWPApp`.
+- `@headstartwp/next/config`: `withHeadstartWPConfig`, for `next.config.js` or `next.config.mjs`.
+- `@headstartwp/next/middlewares`: `AppMiddleware`, for `src/proxy.ts`.
 
 ## Installation
 
 ```
 npm install --save @headstartwp/next
 ```
+
+## Versions
+
+HeadstartWP 2.x supports Next.js 16 and the App Router only. HeadstartWP 1.x supports both the App Router and the Pages Router. Both versions are in long-term support.
+
+- To upgrade from 1.x, follow [Upgrading to HeadstartWP 2.0](https://headstartwp.fueled.com/docs/learn/getting-started/upgrading-to-2/).
+- To move a Pages Router project to the App Router, follow [Migrating from the Pages Router](https://headstartwp.fueled.com/docs/learn/getting-started/migrating-from-pages-router/).
+- To stay on 1.x, install it with `npm install @headstartwp/next@v1`.
 
 ## Support Level
 
