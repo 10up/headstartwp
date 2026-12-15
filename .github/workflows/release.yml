@@ -271,4 +271,4 @@ jobs:
           RELEASED=$(echo "$PACKAGES" | jq -r '.[] | "- `\(.name)@\(.version)`"')
           gh pr create --base develop --head trunk \
             --title "chore: merge trunk back into develop" \
-            --body "$(printf 'Automated back-merge after the stable release of:\n\n%s\n\nMerge with a **merge commit** (not squash) so develop keeps trunk'"'"'s release history.\n\n_Opened by the Release workflow. PRs opened with GITHUB_TOKEN do not trigger CI; push an empty commit or re-run checks if required._' "$RELEASED")"
+            --body "$(printf 'Automated back-merge after the stable release of:\n\n%s\n\nMerge with a **merge commit** (not squash) so develop keeps trunk'"'"'s release history.\n\n_Opened by the Release workflow as github-actions[bot]. GitHub holds CI on this PR until a maintainer clicks **Approve and run workflows**. CI is optional here because trunk is already checked. Unapproved runs show as failed when the PR closes, and you can ignore them. See RELEASING.md._' "$RELEASED")"
