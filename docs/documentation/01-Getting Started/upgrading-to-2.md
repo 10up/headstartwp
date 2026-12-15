@@ -8,7 +8,7 @@ sidebar_position: 5
 HeadstartWP 2.0 moves to Next.js 16 and supports the App Router only. Next.js 16 builds with Turbopack by default, so HeadstartWP no longer uses webpack to inject its config.
 
 :::caution Pages Router projects
-HeadstartWP 2.0 removes the Pages Router API. A project that still uses the Pages Router must move to the App Router before it upgrades, or stay on [HeadstartWP 1.x](#staying-on-1x). For the move itself, see the [Next.js App Router migration guide](https://nextjs.org/docs/app/guides/migrating/app-router-migration) and the [App Router data fetching docs](../02-Data%20Fetching/introduction.md).
+HeadstartWP 2.0 removes the Pages Router API. A project that still uses the Pages Router must move to the App Router before it upgrades, or stay on [HeadstartWP 1.x](#staying-on-1x). For the move itself, follow [Migrating from the Pages Router](./migrating-from-pages-router.md).
 :::
 
 Only three packages get a new major version:
@@ -67,7 +67,7 @@ HeadstartWP 1.7 deprecated the built-in Linaria (wyw-in-js) integration, and 2.0
 
 ## 5. Remove Pages Router imports
 
-`@headstartwp/next` no longer has a root export. Every import from `@headstartwp/next` must change:
+`@headstartwp/next` no longer has a root export. Every import from `@headstartwp/next` must change. [Migrating from the Pages Router](./migrating-from-pages-router.md#api-map) lists the replacement for each API.
 
 - App Router code imports from `@headstartwp/next/app`. Replace hooks such as `usePost` and `usePosts` with the server queries `queryPost` and `queryPosts`.
 - Remove `previewHandler` and `revalidateHandler` API routes. Use the App Router route handlers `previewRouteHandler` and `revalidateRouteHandler`.
@@ -82,7 +82,7 @@ HeadstartWP 1.7 deprecated the built-in Linaria (wyw-in-js) integration, and 2.0
 
 ## Staying on 1.x
 
-Projects that can't move to Next.js 16 or the App Router yet can stay on HeadstartWP 1.x. HeadstartWP 1.x supports both routers. Bug and security fixes for 1.x are published under the `v1` npm dist-tag:
+Projects that can't move to Next.js 16 or the App Router yet can stay on HeadstartWP 1.x. HeadstartWP 1.x supports both routers. Bug and security fixes for 1.x are published under the `lts-v1` npm dist-tag. To install the newest 1.x:
 
 ```bash
 npm install @headstartwp/next@v1

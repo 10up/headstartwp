@@ -26,9 +26,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$HERE/work"
 RESULTS="$HERE/results"
 REPO_URL="${REPO_URL:-https://github.com/10up/headstartwp}"
-# The starter projects as they shipped with HeadstartWP 1.6.1 / 1.5.2. They were removed
-# from the repo afterwards, so pin the last commit that has them.
-STARTER_REF="${STARTER_REF:-f67617fd7868a5e6134c1c8f281427ce33de0bd2}"
+# The starter projects as upgraded for HeadstartWP 2.0 (Next.js 16). They were removed from
+# the repo afterwards, so pin the last commit that has them. The 1.x starters are at f67617f.
+STARTER_REF="${STARTER_REF:-3865317f4f7a7484621fcb4c92451503e593c6e7}"
 # Starters upgraded for a major release. Empty means the candidate reuses the baseline project.
 if [ -z "${CANDIDATE_STARTER_REF+x}" ] && [ -f "$HERE/candidate-starters.ref" ]; then
 	CANDIDATE_STARTER_REF="$(tr -d '[:space:]' <"$HERE/candidate-starters.ref")"
