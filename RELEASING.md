@@ -53,7 +53,8 @@ On every push to `develop` or `trunk`, the Release workflow:
 4. Merge the PR with **Create a merge commit**. In the same run, the workflow exits prerelease mode, commits
    the stable versions to `trunk` ("chore: promote from @next"), and publishes `@latest`, the plugin and
    the GitHub Releases. There is no `Release` PR in this step.
-5. Merge the automated back-merge PR into `develop` with a merge commit.
+5. Merge the automated back-merge PR into `develop` with a merge commit. Its CI runs wait for approval.
+   See [Bot-opened PRs](#bot-opened-prs).
 
 After a stable release, the `next` dist-tag still points to the last prerelease. The next prerelease from
 `develop` moves it forward.
@@ -120,10 +121,23 @@ and approve pull requests** enabled, so the workflow can open the Release and ba
 `develop` requires one approving review. The back-merge PR is opened by `github-actions[bot]`, so a
 maintainer can approve it.
 
-If `trunk` or `develop` requires status checks, PRs opened by `GITHUB_TOKEN` (the Release and back-merge
-PRs) don't trigger workflows. Re-run checks by closing and reopening the PR, or pushing an empty commit to
-its branch. The "promote from @next" step pushes directly to `trunk`, so `github-actions[bot]` must be
-allowed to bypass protection there if direct pushes are restricted.
+The "promote from @next" step pushes directly to `trunk`, so `github-actions[bot]` must be allowed to
+bypass protection there if direct pushes are restricted.
+
+### Bot-opened PRs
+
+The workflow opens the Release and back-merge PRs with `GITHUB_TOKEN`, so `github-actions[bot]` is their
+author. GitHub holds the CI runs on these PRs until a maintainer approves them.
+
+- To run CI, open the PR's checks and click **Approve and run workflows**.
+- You don't need CI on the back-merge PR, because it only brings `trunk` commits that CI already checked.
+  You can merge it without approving the runs.
+
+Runs that nobody approves expire when the PR closes. GitHub then marks them as failed, with the message
+"This workflow run required approval but was not approved before it expired." These failures are
+expected, and you can ignore them.
+
+If `develop` or `trunk` starts to require status checks, approve the runs before you merge.
 
 ## Troubleshooting
 
